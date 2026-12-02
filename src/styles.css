@@ -66,6 +66,21 @@ body.panning * {
   gap: 8px;
 }
 
+.storage-error {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px;
+  border: 1px solid #d88;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #7e1b1b;
+  font-size: 12px;
+}
+
 .header-btn {
   padding: 6px 14px;
   border: 1px solid var(--border);

@@ -33,12 +33,16 @@ function loadGenerations() {
   return [];
 }
 
-function saveToServer(nodes, generations) {
-  fetch('/api/nodes', {
+async function saveToServer(nodes, generations) {
+  const response = await fetch('/api/nodes', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ nodes, generations }),
-  }).catch(() => {});
+  });
+  if (!response.ok) {
+    const result = await response.json().catch(() => null);
+    throw new Error(result?.error || `Save failed (${response.status}).`);
+  }
 }
 
 const CARD_W = 240;
@@ -83,11 +87,18 @@ export default function App() {
   const [genDialogNodeId, setGenDialogNodeId] = useState(null);
   const [viewMode, setViewMode] = useState('canvas');
   const [activeGen, setActiveGen] = useState(null);
+  const [storageError, setStorageError] = useState('');
   const readyToSave = useRef(false);
 
   useEffect(() => {
     fetch('/api/nodes')
-      .then(r => r.ok ? r.json() : null)
+      .then(async response => {
+        if (!response.ok) {
+          const result = await response.json().catch(() => null);
+          throw new Error(result?.error || `Load failed (${response.status}).`);
+        }
+        return response.json();
+      })
       .then(data => {
         if (data && data.nodes && Array.isArray(data.nodes) && data.nodes.length) {
           nextId = Math.max(...data.nodes.map(n => n.id)) + 1;
@@ -104,7 +115,10 @@ export default function App() {
         }
         readyToSave.current = true;
       })
-      .catch(() => { readyToSave.current = true; });
+      .catch(error => {
+        console.error('Failed to load family-tree data:', error);
+        setStorageError(`${error.message} Changes are only stored in this browser until cloud storage is available.`);
+      });
   }, []);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [ctxMenu, setCtxMenu] = useState(null);
@@ -115,10 +129,18 @@ export default function App() {
   const panRef = useRef(null);
 
   useEffect(() => {
-    if (!readyToSave.current) return;
     try { localStorage.setItem('familytree-nodes', JSON.stringify(nodes)); } catch {}
     try { localStorage.setItem('familytree-generations', JSON.stringify(generations)); } catch {}
-    saveToServer(nodes, generations);
+    if (!readyToSave.current) return;
+    const timeout = setTimeout(() => {
+      saveToServer(nodes, generations)
+        .then(() => setStorageError(''))
+        .catch(error => {
+          console.error('Failed to save family-tree data:', error);
+          setStorageError(`${error.message} Changes are only stored in this browser until cloud storage is available.`);
+        });
+    }, 300);
+    return () => clearTimeout(timeout);
   }, [nodes, generations]);
 
   const update = (id, fn) => setNodes(ns => ns.map(n => (n.id === id ? fn(n) : n)));
@@ -335,6 +357,7 @@ export default function App() {
   return (
     <>
       <IconSprite />
+      {storageError && <div className="storage-error" role="alert">{storageError}</div>}
       <Header
         treeName={`${treeName} Family Tree`}
         viewMode={viewMode}

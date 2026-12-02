@@ -17,6 +17,15 @@ npm run dev
 
 Open the URL Vite prints (usually http://localhost:5173).
 
+## Deploy to Vercel
+
+1. Import this repository into Vercel and use **`familytree`** as the project name (or `familytree-subi` if that name is unavailable).
+2. Keep the Vite build command as `npm run build` and the output directory as `dist`.
+3. In the Vercel project, create a **private** Blob store and connect it to the project. Make sure the connection adds `BLOB_STORE_ID` and enables Vercel OIDC, or add `BLOB_READ_WRITE_TOKEN` as a server-side environment variable.
+4. Redeploy after connecting the store.
+
+The `/api/nodes` Vercel Function stores data in Blob instead of the deployment filesystem. When the Blob data file is first requested, it is initialized with the app's default root node. Existing records in `data/db.json` are not automatically migrated. The Blob itself is private, but the app currently has no login, so its API can be used by anyone who can reach the deployed site. Add authentication before using it for data that must be restricted.
+
 ## Structure
 
 ```
