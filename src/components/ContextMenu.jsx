@@ -12,13 +12,15 @@ const COLORS = [
   { label: 'Teal', value: '#ccfbf1' },
 ];
 
-export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onEdit, onSetColor, onSetDescription, onSetGroup, onSetGeneration }) {
+export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onEdit, onSetColor, onSetDescription, onSetGroup, onSetGeneration, onSetBirthOrder }) {
   const [sub, setSub] = useState(null);
   const existing = typeof node.description === 'object' && node.description ? node.description : { en: node.description || '', ta: '' };
   const [descEn, setDescEn] = useState(existing.en);
   const [descTa, setDescTa] = useState(existing.ta);
   const [descTab, setDescTab] = useState('en');
   const [groupName, setGroupName] = useState('');
+  const [birthOrder, setBirthOrder] = useState(node.birthOrder == null ? '' : String(node.birthOrder));
+  const [birthOrderError, setBirthOrderError] = useState('');
   const colorRef = useRef(null);
 
   useEffect(() => {
@@ -47,6 +49,30 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
     }
   };
 
+  const handleBirthOrderSave = (e) => {
+    e.preventDefault();
+    const value = Number(birthOrder);
+    if (!Number.isSafeInteger(value) || value < 1) {
+      setBirthOrderError('Enter a whole number greater than 0.');
+      return;
+    }
+    const error = onSetBirthOrder(node.id, value);
+    if (error) {
+      setBirthOrderError(error);
+      return;
+    }
+    onClose();
+  };
+
+  const handleBirthOrderClear = () => {
+    const error = onSetBirthOrder(node.id, null);
+    if (error) {
+      setBirthOrderError(error);
+      return;
+    }
+    onClose();
+  };
+
   return (
     <div className="ctx-overlay" onMouseDown={onClose}>
       <div className="ctx-menu" style={{ left: x, top: y }} onMouseDown={(e) => e.stopPropagation()}>
@@ -65,6 +91,7 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
             )}
             <button className="ctx-item" onClick={() => setSub('group')}>Group</button>
             <button className="ctx-item" onClick={() => { onSetGeneration(node.id); onClose(); }}>Set Generation</button>
+            <button className="ctx-item" onClick={() => setSub('birth-order')}>Set Birth Order</button>
           </>
         )}
 
@@ -155,6 +182,39 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
                 autoFocus
               />
               <button type="submit" className="ctx-item ctx-save" disabled={!groupName.trim()}>Add</button>
+            </form>
+          </>
+        )}
+
+        {sub === 'birth-order' && (
+          <>
+            <div className="ctx-header">
+              <button className="ctx-back" onClick={() => setSub(null)}>&larr;</button>
+              <span>Set Birth Order</span>
+            </div>
+            <form className="ctx-birth-order-form" onSubmit={handleBirthOrderSave}>
+              <label className="ctx-birth-order-label" htmlFor="ctx-birth-order">Birth order</label>
+              <input
+                id="ctx-birth-order"
+                className="ctx-input"
+                type="number"
+                min="1"
+                step="1"
+                required
+                autoFocus
+                value={birthOrder}
+                onChange={e => {
+                  setBirthOrder(e.target.value);
+                  setBirthOrderError('');
+                }}
+              />
+              {birthOrderError && <p className="ctx-birth-order-error" role="alert">{birthOrderError}</p>}
+              <button type="submit" className="ctx-item ctx-save">Save</button>
+              {node.birthOrder != null && (
+                <button type="button" className="ctx-item ctx-danger" onClick={handleBirthOrderClear}>
+                  Clear birth order
+                </button>
+              )}
             </form>
           </>
         )}

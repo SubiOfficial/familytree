@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import MusicControl from './MusicControl.jsx';
+import { HeartIcon } from './Icons.jsx';
 
 const VIEWS = [
   { key: 'canvas', label: 'Canvas', icon: '⊞' },
@@ -12,7 +13,10 @@ export default function Header({ treeName, viewMode, onViewChange, generations, 
 
   return (
     <header className="app-header">
-      <h1 className="header-title">{treeName}</h1>
+      <h1 className="header-title">
+        <HeartIcon />
+        <span className="header-title-text">{treeName}</span>
+      </h1>
       <div className="header-actions">
         <div className="header-dropdown-wrap">
           <button className="header-btn" onClick={() => { setShowGens(g => !g); setShowModes(false); }}>

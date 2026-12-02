@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Person from './Person.jsx';
 import GenderBadge from './GenderBadge.jsx';
 import DescDisplay from './DescDisplay.jsx';
+import { formatBirthOrder } from '../birthOrder.js';
 
 export default function SingleCard({ node, style, onUpdatePerson, onUpdateGender, onDelete, onAddPartner, onAddChild, onToggleBranch, onDragStart, onContextMenu, editingNodeId, onEditDone, focusedNodeId, onFocusNode }) {
   const person = node.people[0];
@@ -20,6 +21,7 @@ export default function SingleCard({ node, style, onUpdatePerson, onUpdateGender
 
   const classes = ['unit', 'single-node'];
   if (node.isRoot) classes.push('root-node');
+  if (node.genLabel) classes.push('has-generation');
   if (node.isFocused) classes.push('focused');
   if (node.isBlurred) classes.push('blurred');
 
@@ -44,6 +46,11 @@ export default function SingleCard({ node, style, onUpdatePerson, onUpdateGender
       {node.isRoot && <span className="root-badge">Root node</span>}
       {node.group && <span className="group-badge">{node.group}</span>}
       {node.genLabel && <span className="gen-badge" style={{ background: node.genColor, borderColor: node.genColor }}>{node.genLabel}</span>}
+      {Number.isSafeInteger(node.birthOrder) && node.birthOrder > 0 && (
+        <span className="birth-order-badge" title={`Birth order ${formatBirthOrder(node.birthOrder)}`} aria-label={`Birth order ${formatBirthOrder(node.birthOrder)}`}>
+          {formatBirthOrder(node.birthOrder)}
+        </span>
+      )}
       <div className="people" ref={nameRef}>
         <Person
           nodeId={node.id}

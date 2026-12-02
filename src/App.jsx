@@ -8,6 +8,7 @@ import { formatGen } from './components/GenerationDialog.jsx';
 import Header from './components/Header.jsx';
 import TableView from './components/TableView.jsx';
 import { initialNodes } from './data.js';
+import { getDescendantIds, reorderSiblingNodesByBirthOrder } from './treeLayout.js';
 
 let nextId = 100;
 
@@ -47,6 +48,7 @@ async function saveToServer(nodes, generations) {
 
 const CARD_W = 240;
 const CARD_H = 220;
+const MAX_HISTORY_STEPS = 100;
 
 function resolveOverlaps(nodes, movedId) {
   const moved = nodes.find(n => n.id === movedId);
@@ -70,17 +72,6 @@ function resolveOverlaps(nodes, movedId) {
   return result;
 }
 
-function getDescendantIds(nodeId, nodes) {
-  const ids = [];
-  for (const n of nodes) {
-    if (n.parentId === nodeId) {
-      ids.push(n.id);
-      ids.push(...getDescendantIds(n.id, nodes));
-    }
-  }
-  return ids;
-}
-
 export default function App() {
   const [nodes, setNodes] = useState(loadNodes);
   const [generations, setGenerations] = useState(loadGenerations);
@@ -89,6 +80,50 @@ export default function App() {
   const [activeGen, setActiveGen] = useState(null);
   const [storageError, setStorageError] = useState('');
   const readyToSave = useRef(false);
+  const historyRef = useRef({ undo: [], redo: [] });
+  const dragRef = useRef(null);
+  const panRef = useRef(null);
+  const currentStateRef = useRef({ nodes, generations });
+  currentStateRef.current = { nodes, generations };
+
+  const recordHistory = (snapshot = currentStateRef.current) => {
+    const history = historyRef.current;
+    const lastSnapshot = history.undo[history.undo.length - 1];
+    if (lastSnapshot?.nodes === snapshot.nodes && lastSnapshot?.generations === snapshot.generations) return;
+    history.undo.push(snapshot);
+    if (history.undo.length > MAX_HISTORY_STEPS) history.undo.shift();
+    history.redo = [];
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.target?.isContentEditable || event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+
+      const key = event.key.toLowerCase();
+      const history = historyRef.current;
+      const isUndo = key === 'z' && !event.shiftKey;
+      const isRedo = key === 'y' || (key === 'z' && event.shiftKey);
+      if (isUndo && history.undo.length > 0) {
+        event.preventDefault();
+        const previous = history.undo.pop();
+        history.redo.push(currentStateRef.current);
+        if (history.redo.length > MAX_HISTORY_STEPS) history.redo.shift();
+        setNodes(previous.nodes);
+        setGenerations(previous.generations);
+      } else if (isRedo && history.redo.length > 0) {
+        event.preventDefault();
+        const next = history.redo.pop();
+        history.undo.push(currentStateRef.current);
+        if (history.undo.length > MAX_HISTORY_STEPS) history.undo.shift();
+        setNodes(next.nodes);
+        setGenerations(next.generations);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     fetch('/api/nodes')
@@ -125,8 +160,6 @@ export default function App() {
   const [editingNodeId, setEditingNodeId] = useState(null);
   const [focusedNodeId, setFocusedNodeId] = useState(null);
   const [nearOverlapEdges, setNearOverlapEdges] = useState({});
-  const dragRef = useRef(null);
-  const panRef = useRef(null);
 
   useEffect(() => {
     try { localStorage.setItem('familytree-nodes', JSON.stringify(nodes)); } catch {}
@@ -143,7 +176,11 @@ export default function App() {
     return () => clearTimeout(timeout);
   }, [nodes, generations]);
 
-  const update = (id, fn) => setNodes(ns => ns.map(n => (n.id === id ? fn(n) : n)));
+  const update = (id, fn) => {
+    if (!nodes.some(node => node.id === id)) return;
+    recordHistory();
+    setNodes(ns => ns.map(n => (n.id === id ? fn(n) : n)));
+  };
 
   const groups = useMemo(() => [...new Set(nodes.map(n => n.group).filter(Boolean))], [nodes]);
 
@@ -163,6 +200,8 @@ export default function App() {
         startMouseX: e.clientX,
         startMouseY: e.clientY,
         positions,
+        before: currentStateRef.current,
+        moved: false,
       };
       return ns;
     });
@@ -186,6 +225,28 @@ export default function App() {
     setCtxMenu({ id, x: e.clientX, y: e.clientY });
   };
 
+  const handleSetBirthOrder = (id, birthOrder) => {
+    const target = nodes.find(node => node.id === id);
+    if (!target) return 'This node is no longer available.';
+    if (target.birthOrder === birthOrder) return null;
+    if (birthOrder !== null && nodes.some(node =>
+      node.id !== id && node.parentId === target.parentId && node.birthOrder === birthOrder
+    )) {
+      return 'A sibling already has that birth order.';
+    }
+
+    recordHistory();
+    setNodes(currentNodes => {
+      const currentTarget = currentNodes.find(node => node.id === id);
+      if (!currentTarget) return currentNodes;
+      const updatedNodes = currentNodes.map(node =>
+        node.id === id ? { ...node, birthOrder } : node
+      );
+      return reorderSiblingNodesByBirthOrder(updatedNodes, currentTarget.parentId);
+    });
+    return null;
+  };
+
   useEffect(() => {
     const onMove = (e) => {
       if (panRef.current) {
@@ -202,6 +263,7 @@ export default function App() {
         const { startMouseX, startMouseY, positions } = dragRef.current;
         const dx = e.clientX - startMouseX;
         const dy = e.clientY - startMouseY;
+        if (dx !== 0 || dy !== 0) dragRef.current.moved = true;
         setNodes(ns => {
           const updated = ns.map(n =>
             positions[n.id]
@@ -245,7 +307,9 @@ export default function App() {
     };
     const onUp = () => {
       if (dragRef.current) {
-        const draggedIds = Object.keys(dragRef.current.positions).map(Number);
+        const drag = dragRef.current;
+        const draggedIds = Object.keys(drag.positions).map(Number);
+        if (drag.moved) recordHistory(drag.before);
         setNodes(ns => {
           let result = ns;
           for (const id of draggedIds) {
@@ -272,12 +336,17 @@ export default function App() {
       update(id, n => ({ ...n, people: n.people.map((p, i) => (i === idx ? person : p)) })),
     onUpdateGender: (id, gender) =>
       update(id, n => ({ ...n, gender })),
-    onDelete: (id) =>
+    onDelete: (id) => {
+      if (!nodes.some(node => node.id === id)) return;
+      recordHistory();
       setNodes(ns => {
         const toRemove = new Set([id, ...getDescendantIds(id, ns)]);
         return ns.filter(n => !toRemove.has(n.id));
-      }),
-    onAddChild: (parentId) =>
+      });
+    },
+    onAddChild: (parentId) => {
+      if (!nodes.some(node => node.id === parentId)) return;
+      recordHistory();
       setNodes(ns => {
         const parent = ns.find(n => n.id === parentId);
         if (!parent) return ns;
@@ -306,8 +375,9 @@ export default function App() {
             group: '',
           },
         ];
-        return resolveOverlaps(newNodes, newId);
-      }),
+        return reorderSiblingNodesByBirthOrder(resolveOverlaps(newNodes, newId), parentId);
+      });
+    },
     onAddPartner: (id) =>
       update(id, n => ({
         ...n,
@@ -396,7 +466,7 @@ export default function App() {
             const nearEdges = nearOverlapEdges[node.id] || null;
             const gen = node.generationId ? generations.find(g => g.id === node.generationId) : null;
             const genColor = gen?.color || null;
-            const genLabel = gen ? `Gen ${formatGen(gen.number, gen.format)}` : null;
+            const genLabel = gen ? `Generation ${formatGen(gen.number, gen.format)}` : null;
             const cardNode = { ...node, childCount, isFocused, isBlurred, nearEdges, genLabel, genColor };
             const cardBg = node.color || (genColor ? `color-mix(in srgb, ${genColor} 15%, white)` : undefined);
             const rootColor = node.isRoot && node.color ? node.color : undefined;
@@ -444,6 +514,7 @@ export default function App() {
           onSetDescription={(id, description) => update(id, n => ({ ...n, description }))}
           onSetGroup={(id, group) => update(id, n => ({ ...n, group }))}
           onSetGeneration={(id) => setGenDialogNodeId(id)}
+          onSetBirthOrder={handleSetBirthOrder}
         />
       )}
       {genDialogNodeId && (() => {
@@ -456,6 +527,7 @@ export default function App() {
             allNodes={nodes}
             onClose={() => setGenDialogNodeId(null)}
             onSave={(gen, isNew, selectedIds) => {
+              recordHistory();
               const updatedGens = isNew
                 ? [...generations, gen]
                 : generations.map(g => g.id === gen.id ? gen : g);

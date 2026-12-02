@@ -10,7 +10,7 @@ export default function DescDisplay({ desc }) {
     <div className="card-desc-expanded" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
       {hasBoth && (
         <div className="desc-tabs">
-          <button className={`desc-tab ${lang === 'en' ? 'active' : ''}`} onClick={(e) => { e.stopPropagation(); setLang('en'); }}>EN</button>
+          <button className={`desc-tab ${lang === 'en' ? 'active' : ''}`} onClick={(e) => { e.stopPropagation(); setLang('en'); }}>English</button>
           <button className={`desc-tab ${lang === 'ta' ? 'active' : ''}`} onClick={(e) => { e.stopPropagation(); setLang('ta'); }}>தமிழ்</button>
         </div>
       )}
