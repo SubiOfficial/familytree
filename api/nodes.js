@@ -8,13 +8,6 @@ const initialDb = {
   generations: [],
 };
 
-function hasBlobCredentials() {
-  return Boolean(
-    process.env.BLOB_READ_WRITE_TOKEN ||
-    (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN)
-  );
-}
-
 async function readDb() {
   const blob = await get(BLOB_PATH, { access: 'private', useCache: false });
   if (!blob) {
@@ -43,12 +36,6 @@ export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  if (!hasBlobCredentials()) {
-    return res.status(503).json({
-      error: 'Connect a private Vercel Blob store to enable cloud data.',
-    });
   }
 
   try {
