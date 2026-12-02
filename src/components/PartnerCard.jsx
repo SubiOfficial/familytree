@@ -44,7 +44,7 @@ export default function PartnerCard({ node, style, onUpdatePerson, onUpdateGende
               person={p}
               photoLabel={`${p.name} profile photo placeholder`}
               onChange={(np) => onUpdatePerson?.(node.id, i, np)}
-              onGenderDetect={(g) => onUpdateGender?.(node.id, g)}
+              onGenderDetect={i === 0 ? (g) => onUpdateGender?.(node.id, g) : undefined}
             />
           </Fragment>
         ))}

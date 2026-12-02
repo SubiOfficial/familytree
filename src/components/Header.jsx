@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import MusicControl from './MusicControl.jsx';
 
 const VIEWS = [
   { key: 'canvas', label: 'Canvas', icon: '⊞' },
@@ -29,6 +30,7 @@ export default function Header({ treeName, viewMode, onViewChange, generations, 
             </div>
           )}
         </div>
+        <MusicControl />
         <div className="header-dropdown-wrap">
           <button className="header-btn" onClick={() => { setShowModes(m => !m); setShowGens(false); }}>
             {VIEWS.find(v => v.key === viewMode)?.icon} Mode

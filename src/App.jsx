@@ -312,7 +312,6 @@ export default function App() {
       update(id, n => ({
         ...n,
         type: 'partner',
-        gender: 'unknown',
         collapsed: false,
         people: [...n.people, { name: 'Partner', img: '' }],
       })),
