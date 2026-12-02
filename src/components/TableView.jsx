@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { formatGen } from './GenerationDialog.jsx';
 
 export default function TableView({ nodes, generations }) {
@@ -30,18 +30,21 @@ export default function TableView({ nodes, generations }) {
             const children = nodes.filter(c => c.parentId === n.id);
             const parent = n.parentId ? nodes.find(p => p.id === n.parentId) : null;
             const isOpen = expandedId === n.id;
+            const description = typeof n.description === 'string'
+              ? n.description
+              : n.description?.en || n.description?.ta || '';
             return (
-              <>
-                <tr key={n.id} className={isOpen ? 'tv-row-active' : ''} style={{ background: gen?.color ? gen.color + '25' : '' }}>
+              <Fragment key={n.id}>
+                <tr className={isOpen ? 'tv-row-active' : ''} style={{ background: gen?.color ? gen.color + '25' : '' }}>
                   <td><span className="tv-gen" style={{ background: gen?.color || '#eee' }}>{gen ? formatGen(gen.number, gen.format) : '-'}</span></td>
                   <td className="tv-name tv-clickable" onClick={() => setExpandedId(isOpen ? null : n.id)}>{n.people[0]?.name}</td>
                   <td className="tv-partner">{n.people[1]?.name || '—'}</td>
                   <td><span className={`tv-gender tv-${n.gender}`}>{n.gender === 'male' ? 'M' : n.gender === 'female' ? 'F' : '—'}</span></td>
                   <td className="tv-center">{children.length || '—'}</td>
-                  <td className="tv-desc">{n.description || '—'}</td>
+                  <td className="tv-desc">{description || '—'}</td>
                 </tr>
                 {isOpen && (
-                  <tr key={`${n.id}-detail`} className="tv-detail-row" style={{ background: gen?.color ? gen.color + '15' : '#fafafa' }}>
+                  <tr className="tv-detail-row" style={{ background: gen?.color ? gen.color + '15' : '#fafafa' }}>
                     <td colSpan={6}>
                       <div className="tv-detail">
                         <div className="tv-detail-header">
@@ -70,10 +73,10 @@ export default function TableView({ nodes, generations }) {
                             <span className="tv-detail-value">{n.group || '—'}</span>
                           </div>
                         </div>
-                        {n.description && (
+                        {description && (
                           <div className="tv-detail-desc">
                             <span className="tv-detail-label">Description</span>
-                            <p>{n.description}</p>
+                            <p>{description}</p>
                           </div>
                         )}
                         {children.length > 0 && (
@@ -92,7 +95,7 @@ export default function TableView({ nodes, generations }) {
                     </td>
                   </tr>
                 )}
-              </>
+              </Fragment>
             );
           })}
         </tbody>
