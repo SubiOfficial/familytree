@@ -1,6 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import defaultTreeSong from '../../audios/tree.mp3';
 
+function AddMusicIcon() {
+  return (
+    <svg className="music-add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 18V5l12-2v12" />
+      <ellipse cx="6" cy="18" rx="3" ry="2.5" />
+      <ellipse cx="18" cy="15" rx="3" ry="2.5" />
+      <path d="M18 4v5m-2.5-2.5h5" />
+    </svg>
+  );
+}
+
 export default function MusicControl() {
   const [songs, setSongs] = useState([{ name: 'tree.mp3', src: defaultTreeSong }]);
   const [selectedSongIndex, setSelectedSongIndex] = useState(0);
@@ -9,6 +20,7 @@ export default function MusicControl() {
   const [playbackError, setPlaybackError] = useState('');
   const audioRef = useRef(null);
   const fileInputRef = useRef(null);
+  const controlRef = useRef(null);
   const objectUrlsRef = useRef([]);
   const isPlayingRef = useRef(false);
   const selectedSong = songs[selectedSongIndex] || songs[0];
@@ -21,6 +33,22 @@ export default function MusicControl() {
     if (!isPlayingRef.current) return;
     audioRef.current?.play().catch(reportPlaybackError);
   }, [selectedSongIndex]);
+
+  useEffect(() => {
+    if (!showOptions) return undefined;
+    const closeOnOutsideClick = (event) => {
+      if (!controlRef.current?.contains(event.target)) setShowOptions(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setShowOptions(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [showOptions]);
 
   const reportPlaybackError = (error) => {
     console.error('Unable to play family tree audio:', error);
@@ -59,11 +87,12 @@ export default function MusicControl() {
     setSongs(current => [...current, ...addedSongs]);
     setSelectedSongIndex(songs.length);
     setPlaybackError('');
+    setShowOptions(false);
     event.target.value = '';
   };
 
   return (
-    <div className="header-dropdown-wrap music-control">
+    <div ref={controlRef} className="header-dropdown-wrap music-control">
       <button
         type="button"
         className="header-btn"
@@ -73,6 +102,14 @@ export default function MusicControl() {
         onClick={togglePlayback}
       >
         ♫ {isPlaying ? 'On' : 'Off'}
+      </button>
+      <button
+        type="button"
+        className="header-btn music-add-trigger"
+        onClick={() => fileInputRef.current?.click()}
+      >
+        <AddMusicIcon />
+        <span>Add Song</span>
       </button>
       <button
         type="button"
@@ -95,6 +132,7 @@ export default function MusicControl() {
                 onClick={() => {
                   setSelectedSongIndex(index);
                   setPlaybackError('');
+                  setShowOptions(false);
                 }}
               >
                 {song.name}
@@ -102,23 +140,16 @@ export default function MusicControl() {
             ))}
           </div>
           {playbackError && <p className="music-error" role="alert">{playbackError}</p>}
-          <button
-            type="button"
-            className="hd-item music-add-songs"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            + Add songs
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="audio/*"
-            multiple
-            hidden
-            onChange={handleSongFiles}
-          />
         </div>
       )}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="audio/*"
+        multiple
+        hidden
+        onChange={handleSongFiles}
+      />
       <audio ref={audioRef} src={selectedSong.src} loop preload="none" />
     </div>
   );

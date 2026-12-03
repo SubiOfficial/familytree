@@ -1,6 +1,20 @@
 import { Fragment, useState } from 'react';
 import { formatGen } from './GenerationDialog.jsx';
 
+function PersonAvatar({ person, size }) {
+  return (
+    <span className={`tv-avatar tv-avatar-${size}`}>
+      {person?.img
+        ? <img src={person.img} alt={person.name ? `${person.name} photo` : ''} />
+        : (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 12a4.25 4.25 0 1 0 0-8.5 4.25 4.25 0 0 0 0 8.5Zm0 2c-4.3 0-7.5 2.3-7.5 5.2V21h15v-1.8c0-2.9-3.2-5.2-7.5-5.2Z" />
+          </svg>
+        )}
+    </span>
+  );
+}
+
 export default function TableView({ nodes, generations }) {
   const [expandedId, setExpandedId] = useState(null);
 
@@ -37,7 +51,26 @@ export default function TableView({ nodes, generations }) {
               <Fragment key={n.id}>
                 <tr className={isOpen ? 'tv-row-active' : ''} style={{ background: gen?.color ? gen.color + '25' : '' }}>
                   <td><span className="tv-gen" style={{ background: gen?.color || '#eee' }}>{gen ? formatGen(gen.number, gen.format) : '-'}</span></td>
-                  <td className="tv-name tv-clickable" onClick={() => setExpandedId(isOpen ? null : n.id)}>{n.people[0]?.name}</td>
+                  <td className="tv-name tv-clickable" onClick={() => setExpandedId(isOpen ? null : n.id)}>
+                    <span className="tv-name-content">
+                      <PersonAvatar person={n.people[0]} size="row" />
+                      <span className="tv-name-text">{n.people[0]?.name}</span>
+                      <button
+                        type="button"
+                        className="tv-toggle"
+                        aria-label={`${isOpen ? 'Collapse' : 'Expand'} details for ${n.people[0]?.name || 'person'}`}
+                        aria-expanded={isOpen}
+                        onClick={event => {
+                          event.stopPropagation();
+                          setExpandedId(isOpen ? null : n.id);
+                        }}
+                      >
+                        <svg className={isOpen ? 'tv-toggle-icon expanded' : 'tv-toggle-icon'} viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="m4 6 4 4 4-4" />
+                        </svg>
+                      </button>
+                    </span>
+                  </td>
                   <td className="tv-partner">{n.people[1]?.name || '—'}</td>
                   <td><span className={`tv-gender tv-${n.gender}`}>{n.gender === 'male' ? 'M' : n.gender === 'female' ? 'F' : '—'}</span></td>
                   <td className="tv-center">{children.length || '—'}</td>
@@ -48,7 +81,7 @@ export default function TableView({ nodes, generations }) {
                     <td colSpan={6}>
                       <div className="tv-detail">
                         <div className="tv-detail-header">
-                          <div className="tv-detail-avatar">{n.people[0]?.img ? <img src={n.people[0].img} alt="" /> : '👤'}</div>
+                          <PersonAvatar person={n.people[0]} size="detail" />
                           <div>
                             <div className="tv-detail-name">{n.people[0]?.name}</div>
                             {n.people[1] && <div className="tv-detail-partner">♥ {n.people[1].name}</div>}

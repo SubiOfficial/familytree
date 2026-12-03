@@ -26,7 +26,7 @@ export default function PartnerCard({ node, style, onUpdatePerson, onUpdateGende
     >
       <GenderBadge gender={node.gender} />
       <div className="card-topbar">
-        <div className="drag-handle" onMouseDown={(e) => onDragStart?.(node.id, e)}>
+        <div className="drag-handle" onPointerDown={(e) => onDragStart?.(node.id, e)}>
           <span className="dot" /><span className="dot" />
           <span className="dot" /><span className="dot" />
           <span className="dot" /><span className="dot" />

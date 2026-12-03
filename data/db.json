@@ -2,13 +2,13 @@
   "tree": {
     "name": "Karuppa Gnaniyar Family Tree",
     "createdAt": "2026-11-27",
-    "updatedAt": "2026-11-27"
+    "updatedAt": "2026-12-03"
   },
   "nodes": [
     {
       "id": 1,
       "type": "single",
-      "gender": "unknown",
+      "gender": "male",
       "isRoot": true,
       "parentId": null,
       "collapsed": false,
@@ -60,7 +60,7 @@
       "parentId": 3,
       "collapsed": false,
       "x": 500,
-      "y": 1254,
+      "y": 1362,
       "people": [
         {
           "name": "Vella Chamy",
@@ -74,7 +74,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 3
+      "generationId": 3,
+      "birthOrder": 2
     },
     {
       "id": 7,
@@ -94,7 +95,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 3
+      "generationId": 3,
+      "birthOrder": 3
     },
     {
       "id": 9,
@@ -114,7 +116,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 3
+      "generationId": 3,
+      "birthOrder": 1
     },
     {
       "id": 11,
@@ -124,7 +127,7 @@
       "parentId": 5,
       "collapsed": false,
       "x": 1760,
-      "y": 2308,
+      "y": 2416,
       "people": [
         {
           "name": "Soma Sundharam",
@@ -134,7 +137,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 4
+      "generationId": 4,
+      "birthOrder": 4
     },
     {
       "id": 13,
@@ -144,7 +148,7 @@
       "parentId": 5,
       "collapsed": false,
       "x": 3431,
-      "y": 2443,
+      "y": 2551,
       "people": [
         {
           "name": "Guru Backiyam",
@@ -154,7 +158,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 4
+      "generationId": 4,
+      "birthOrder": 5
     },
     {
       "id": 15,
@@ -164,7 +169,7 @@
       "parentId": 5,
       "collapsed": false,
       "x": 42,
-      "y": 2401,
+      "y": 2509,
       "people": [
         {
           "name": "Gnaniyar",
@@ -178,7 +183,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 4
+      "generationId": 4,
+      "birthOrder": 3
     },
     {
       "id": 17,
@@ -188,7 +194,7 @@
       "parentId": 5,
       "collapsed": false,
       "x": 4843,
-      "y": 2374,
+      "y": 2482,
       "people": [
         {
           "name": "Pathirakali",
@@ -198,7 +204,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 4
+      "generationId": 4,
+      "birthOrder": 6
     },
     {
       "id": 19,
@@ -208,7 +215,7 @@
       "parentId": 5,
       "collapsed": false,
       "x": -1312,
-      "y": 2212,
+      "y": 2320,
       "people": [
         {
           "name": "Karuppa Gnaniyar",
@@ -218,7 +225,8 @@
       "color": "",
       "description": "he's dead before marriage to ate poison",
       "group": "",
-      "generationId": 4
+      "generationId": 4,
+      "birthOrder": 2
     },
     {
       "id": 21,
@@ -228,7 +236,7 @@
       "parentId": 5,
       "collapsed": false,
       "x": 6716,
-      "y": 2384,
+      "y": 2492,
       "people": [
         {
           "name": "Meenakshi",
@@ -238,7 +246,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 4
+      "generationId": 4,
+      "birthOrder": 7
     },
     {
       "id": 23,
@@ -248,7 +257,7 @@
       "parentId": 5,
       "collapsed": false,
       "x": -3282,
-      "y": 2094,
+      "y": 2202,
       "people": [
         {
           "name": "Karuppa Gnaniyar",
@@ -262,7 +271,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 4
+      "generationId": 4,
+      "birthOrder": 1
     },
     {
       "id": 81,
@@ -272,7 +282,7 @@
       "parentId": 13,
       "collapsed": false,
       "x": 3431,
-      "y": 2747,
+      "y": 2855,
       "people": [
         {
           "name": "Thamilarasan",
@@ -286,7 +296,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 5
+      "generationId": 5,
+      "birthOrder": 2
     },
     {
       "id": 83,
@@ -296,7 +307,7 @@
       "parentId": 13,
       "collapsed": false,
       "x": 4012,
-      "y": 2741,
+      "y": 2849,
       "people": [
         {
           "name": "Kalai Vanan",
@@ -310,7 +321,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 5
+      "generationId": 5,
+      "birthOrder": 3
     },
     {
       "id": 85,
@@ -320,7 +332,7 @@
       "parentId": 13,
       "collapsed": false,
       "x": 2788,
-      "y": 2740,
+      "y": 2848,
       "people": [
         {
           "name": "Muthu Ganeshan",
@@ -334,7 +346,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 5
+      "generationId": 5,
+      "birthOrder": 1
     },
     {
       "id": 25,
@@ -344,7 +357,7 @@
       "parentId": 15,
       "collapsed": false,
       "x": -226,
-      "y": 2736,
+      "y": 2844,
       "people": [
         {
           "name": "Karuppa Samy",
@@ -358,7 +371,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 5
+      "generationId": 5,
+      "birthOrder": 2
     },
     {
       "id": 27,
@@ -368,7 +382,7 @@
       "parentId": 15,
       "collapsed": false,
       "x": 315,
-      "y": 2730,
+      "y": 2838,
       "people": [
         {
           "name": "Nalla Muthu",
@@ -382,7 +396,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 5
+      "generationId": 5,
+      "birthOrder": 3
     },
     {
       "id": 29,
@@ -392,7 +407,7 @@
       "parentId": 15,
       "collapsed": false,
       "x": -607,
-      "y": 2732,
+      "y": 2840,
       "people": [
         {
           "name": "Vella Chamy",
@@ -406,7 +421,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 5
+      "generationId": 5,
+      "birthOrder": 1
     },
     {
       "id": 31,
@@ -416,7 +432,7 @@
       "parentId": 15,
       "collapsed": false,
       "x": 873,
-      "y": 2733,
+      "y": 2841,
       "people": [
         {
           "name": "Meenakshi",
@@ -430,7 +446,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 5
+      "generationId": 5,
+      "birthOrder": 4
     },
     {
       "id": 99,
@@ -440,7 +457,7 @@
       "parentId": 17,
       "collapsed": false,
       "x": 4703,
-      "y": 2643,
+      "y": 2751,
       "people": [
         {
           "name": "Sundhara Lakshmi",
@@ -450,7 +467,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 5
+      "generationId": 5,
+      "birthOrder": 1
     },
     {
       "id": 101,
@@ -460,7 +478,7 @@
       "parentId": 17,
       "collapsed": false,
       "x": 5152,
-      "y": 2664,
+      "y": 2772,
       "people": [
         {
           "name": "Tharmar",
@@ -470,7 +488,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 5
+      "generationId": 5,
+      "birthOrder": 2
     },
     {
       "id": 47,
@@ -479,8 +498,8 @@
       "isRoot": false,
       "parentId": 23,
       "collapsed": false,
-      "x": -3547,
-      "y": 2357,
+      "x": -3566,
+      "y": 2487,
       "people": [
         {
           "name": "Karuppa Gnaniyar",
@@ -503,8 +522,8 @@
       "isRoot": false,
       "parentId": 23,
       "collapsed": false,
-      "x": -3055,
-      "y": 2380,
+      "x": -3054,
+      "y": 2487,
       "people": [
         {
           "name": "Mariyammal",
@@ -527,8 +546,8 @@
       "isRoot": false,
       "parentId": 23,
       "collapsed": false,
-      "x": -3899,
-      "y": 2345,
+      "x": -3928,
+      "y": 2488,
       "people": [
         {
           "name": "Soman",
@@ -547,8 +566,8 @@
       "isRoot": false,
       "parentId": 23,
       "collapsed": false,
-      "x": -2449,
-      "y": 2364,
+      "x": -2445,
+      "y": 2489,
       "people": [
         {
           "name": "Meenakshi",
@@ -568,7 +587,7 @@
       "parentId": 25,
       "collapsed": false,
       "x": -340,
-      "y": 2991,
+      "y": 3099,
       "people": [
         {
           "name": "Backiya Lakshmi",
@@ -578,7 +597,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 37,
@@ -588,7 +608,7 @@
       "parentId": 25,
       "collapsed": false,
       "x": -100,
-      "y": 2991,
+      "y": 3099,
       "people": [
         {
           "name": "Gnana Subramaniyam",
@@ -598,7 +618,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 39,
@@ -608,7 +629,7 @@
       "parentId": 27,
       "collapsed": false,
       "x": 476,
-      "y": 3001,
+      "y": 3109,
       "people": [
         {
           "name": "Backiya Nadhan",
@@ -622,7 +643,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 41,
@@ -632,7 +654,7 @@
       "parentId": 27,
       "collapsed": false,
       "x": 172,
-      "y": 2999,
+      "y": 3107,
       "people": [
         {
           "name": "Rama Lakshmi",
@@ -646,7 +668,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 33,
@@ -655,8 +678,8 @@
       "isRoot": false,
       "parentId": 29,
       "collapsed": false,
-      "x": -611,
-      "y": 2982,
+      "x": -607,
+      "y": 3114,
       "people": [
         {
           "name": "Backiya Lakshmi",
@@ -666,7 +689,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 43,
@@ -676,7 +700,7 @@
       "parentId": 31,
       "collapsed": false,
       "x": 773,
-      "y": 2993,
+      "y": 3101,
       "people": [
         {
           "name": "Muthu Arunachalam",
@@ -686,7 +710,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 45,
@@ -696,7 +721,7 @@
       "parentId": 31,
       "collapsed": false,
       "x": 1013,
-      "y": 2992,
+      "y": 3100,
       "people": [
         {
           "name": "Anandha Saravanan",
@@ -706,7 +731,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 111,
@@ -716,7 +742,7 @@
       "parentId": 41,
       "collapsed": false,
       "x": 172,
-      "y": 3249,
+      "y": 3357,
       "people": [
         {
           "name": "Sidarth Ilavelil",
@@ -726,7 +752,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 7
+      "generationId": 7,
+      "birthOrder": 1
     },
     {
       "id": 55,
@@ -735,8 +762,8 @@
       "isRoot": false,
       "parentId": 47,
       "collapsed": false,
-      "x": -3742,
-      "y": 2625,
+      "x": -3761,
+      "y": 2755,
       "people": [
         {
           "name": "Sathya",
@@ -750,7 +777,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 57,
@@ -759,8 +787,8 @@
       "isRoot": false,
       "parentId": 47,
       "collapsed": false,
-      "x": -3476,
-      "y": 2626,
+      "x": -3495,
+      "y": 2756,
       "people": [
         {
           "name": "Balu",
@@ -770,7 +798,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 59,
@@ -779,8 +808,8 @@
       "isRoot": false,
       "parentId": 49,
       "collapsed": false,
-      "x": -3170,
-      "y": 2626,
+      "x": -3173,
+      "y": 2760,
       "people": [
         {
           "name": "Seetha Lakshmi",
@@ -790,7 +819,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 61,
@@ -800,7 +830,7 @@
       "parentId": 49,
       "collapsed": false,
       "x": -2930,
-      "y": 2629,
+      "y": 2759,
       "people": [
         {
           "name": "Kannan",
@@ -810,7 +840,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 77,
@@ -819,8 +850,8 @@
       "isRoot": false,
       "parentId": 55,
       "collapsed": false,
-      "x": -3865,
-      "y": 2892,
+      "x": -3884,
+      "y": 3022,
       "people": [
         {
           "name": "Sakthi",
@@ -830,7 +861,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 7
+      "generationId": 7,
+      "birthOrder": 1
     },
     {
       "id": 79,
@@ -839,8 +871,8 @@
       "isRoot": false,
       "parentId": 55,
       "collapsed": false,
-      "x": -3625,
-      "y": 2891,
+      "x": -3644,
+      "y": 3021,
       "people": [
         {
           "name": "Guru Karthik",
@@ -850,7 +882,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 7
+      "generationId": 7,
+      "birthOrder": 2
     },
     {
       "id": 65,
@@ -859,8 +892,8 @@
       "isRoot": false,
       "parentId": 63,
       "collapsed": false,
-      "x": -2564,
-      "y": 2617,
+      "x": -2560,
+      "y": 2742,
       "people": [
         {
           "name": "Pechi Ammal",
@@ -874,7 +907,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 67,
@@ -883,8 +917,8 @@
       "isRoot": false,
       "parentId": 63,
       "collapsed": false,
-      "x": -2167,
-      "y": 2612,
+      "x": -2163,
+      "y": 2737,
       "people": [
         {
           "name": "Mariyammal",
@@ -894,7 +928,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 69,
@@ -903,8 +938,8 @@
       "isRoot": false,
       "parentId": 65,
       "collapsed": false,
-      "x": -2694,
-      "y": 2886,
+      "x": -2690,
+      "y": 3011,
       "people": [
         {
           "name": "Vignesh",
@@ -914,7 +949,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 7
+      "generationId": 7,
+      "birthOrder": 1
     },
     {
       "id": 71,
@@ -923,8 +959,8 @@
       "isRoot": false,
       "parentId": 65,
       "collapsed": false,
-      "x": -2454,
-      "y": 2882,
+      "x": -2450,
+      "y": 3007,
       "people": [
         {
           "name": "Kathir Vel",
@@ -934,7 +970,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 7
+      "generationId": 7,
+      "birthOrder": 2
     },
     {
       "id": 73,
@@ -943,8 +980,8 @@
       "isRoot": false,
       "parentId": 67,
       "collapsed": false,
-      "x": -2214,
-      "y": 2879,
+      "x": -2210,
+      "y": 3004,
       "people": [
         {
           "name": "Santhiya",
@@ -954,7 +991,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 7
+      "generationId": 7,
+      "birthOrder": 1
     },
     {
       "id": 75,
@@ -963,8 +1001,8 @@
       "isRoot": false,
       "parentId": 67,
       "collapsed": false,
-      "x": -1974,
-      "y": 2882,
+      "x": -1970,
+      "y": 3007,
       "people": [
         {
           "name": "Mohana Prakash",
@@ -974,7 +1012,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 7
+      "generationId": 7,
+      "birthOrder": 2
     },
     {
       "id": 91,
@@ -984,7 +1023,7 @@
       "parentId": 81,
       "collapsed": false,
       "x": 3317,
-      "y": 3005,
+      "y": 3113,
       "people": [
         {
           "name": "Anbu Selvan",
@@ -994,7 +1033,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 93,
@@ -1004,7 +1044,7 @@
       "parentId": 81,
       "collapsed": false,
       "x": 3557,
-      "y": 3008,
+      "y": 3116,
       "people": [
         {
           "name": "Nivethitha",
@@ -1014,7 +1054,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 95,
@@ -1024,7 +1065,7 @@
       "parentId": 83,
       "collapsed": false,
       "x": 3878,
-      "y": 3004,
+      "y": 3112,
       "people": [
         {
           "name": "Gayathri",
@@ -1034,7 +1075,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 97,
@@ -1044,7 +1086,7 @@
       "parentId": 83,
       "collapsed": false,
       "x": 4159,
-      "y": 3005,
+      "y": 3113,
       "people": [
         {
           "name": "Nithya",
@@ -1054,7 +1096,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 89,
@@ -1064,7 +1107,7 @@
       "parentId": 85,
       "collapsed": false,
       "x": 2949,
-      "y": 3010,
+      "y": 3118,
       "people": [
         {
           "name": "Thiyaga Bharaathi",
@@ -1074,7 +1117,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 113,
@@ -1084,7 +1128,7 @@
       "parentId": 85,
       "collapsed": false,
       "x": 2636,
-      "y": 3008,
+      "y": 3116,
       "people": [
         {
           "name": "Akshaya Kirthika",
@@ -1094,7 +1138,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 117,
@@ -1104,7 +1149,7 @@
       "parentId": 89,
       "collapsed": false,
       "x": 2949,
-      "y": 3260,
+      "y": 3368,
       "people": [
         {
           "name": "Agayalan",
@@ -1114,7 +1159,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 7
+      "generationId": 7,
+      "birthOrder": 1
     },
     {
       "id": 103,
@@ -1124,7 +1170,7 @@
       "parentId": 99,
       "collapsed": false,
       "x": 4592,
-      "y": 2935,
+      "y": 3043,
       "people": [
         {
           "name": "Uma",
@@ -1134,7 +1180,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 105,
@@ -1144,7 +1191,7 @@
       "parentId": 99,
       "collapsed": false,
       "x": 4832,
-      "y": 2931,
+      "y": 3039,
       "people": [
         {
           "name": "Swetha",
@@ -1154,7 +1201,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 107,
@@ -1164,7 +1212,7 @@
       "parentId": 101,
       "collapsed": false,
       "x": 5072,
-      "y": 2928,
+      "y": 3036,
       "people": [
         {
           "name": "Sakthi Vel",
@@ -1174,7 +1222,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 1
     },
     {
       "id": 109,
@@ -1184,7 +1233,7 @@
       "parentId": 101,
       "collapsed": false,
       "x": 5312,
-      "y": 2927,
+      "y": 3035,
       "people": [
         {
           "name": "Anandha Lakshmi",
@@ -1194,7 +1243,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 6
+      "generationId": 6,
+      "birthOrder": 2
     },
     {
       "id": 115,
@@ -1204,7 +1254,7 @@
       "parentId": 113,
       "collapsed": false,
       "x": 2636,
-      "y": 3258,
+      "y": 3366,
       "people": [
         {
           "name": "Seyon",
@@ -1214,7 +1264,8 @@
       "color": "",
       "description": "",
       "group": "",
-      "generationId": 7
+      "generationId": 7,
+      "birthOrder": 1
     }
   ],
   "generations": [

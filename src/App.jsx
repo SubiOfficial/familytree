@@ -185,6 +185,7 @@ export default function App() {
   const groups = useMemo(() => [...new Set(nodes.map(n => n.group).filter(Boolean))], [nodes]);
 
   const handleDragStart = (id, e) => {
+    if (!e.isPrimary || panRef.current || dragRef.current) return;
     e.preventDefault();
     e.stopPropagation();
     setNodes(ns => {
@@ -202,12 +203,14 @@ export default function App() {
         positions,
         before: currentStateRef.current,
         moved: false,
+        pointerId: e.pointerId,
       };
       return ns;
     });
   };
 
-  const handleCanvasMouseDown = (e) => {
+  const handleCanvasPointerDown = (e) => {
+    if (!e.isPrimary || panRef.current || dragRef.current) return;
     if (e.target.closest('.unit') || e.target.closest('.ctx-menu')) return;
     setFocusedNodeId(null);
     panRef.current = {
@@ -215,6 +218,7 @@ export default function App() {
       startMouseY: e.clientY,
       startPanX: pan.x,
       startPanY: pan.y,
+      pointerId: e.pointerId,
     };
     e.preventDefault();
   };
@@ -323,11 +327,22 @@ export default function App() {
       setNearOverlapEdges({});
       document.body.classList.remove('panning');
     };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+    const onPointerMove = (e) => {
+      const activePointerId = panRef.current?.pointerId ?? dragRef.current?.pointerId;
+      if (activePointerId !== undefined && e.pointerId === activePointerId) onMove(e);
+    };
+    const onPointerUp = (e) => {
+      const activePointerId = panRef.current?.pointerId ?? dragRef.current?.pointerId;
+      if (activePointerId === undefined || e.pointerId !== activePointerId) return;
+      onUp();
+    };
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
     return () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
     };
   }, []);
 
@@ -439,7 +454,7 @@ export default function App() {
       {viewMode === 'canvas' && <main
         className="canvas"
         style={{ backgroundPosition: `${pan.x}px ${pan.y}px` }}
-        onMouseDown={handleCanvasMouseDown}
+        onPointerDown={handleCanvasPointerDown}
       >
         <div className="world" style={{ transform: `translate(${pan.x}px, ${pan.y}px)` }}>
           <svg className="connectors" width="1" height="1">
