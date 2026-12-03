@@ -34,6 +34,14 @@ function loadGenerations() {
   return [];
 }
 
+function loadTheme() {
+  try {
+    return localStorage.getItem('familytree-theme') === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 async function saveToServer(nodes, generations) {
   const response = await fetch('/api/nodes', {
     method: 'POST',
@@ -77,6 +85,7 @@ export default function App() {
   const [generations, setGenerations] = useState(loadGenerations);
   const [genDialogNodeId, setGenDialogNodeId] = useState(null);
   const [viewMode, setViewMode] = useState('canvas');
+  const [theme, setTheme] = useState(loadTheme);
   const [activeGen, setActiveGen] = useState(null);
   const [storageError, setStorageError] = useState('');
   const readyToSave = useRef(false);
@@ -85,6 +94,13 @@ export default function App() {
   const panRef = useRef(null);
   const currentStateRef = useRef({ nodes, generations });
   currentStateRef.current = { nodes, generations };
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('familytree-theme', theme);
+    } catch {}
+  }, [theme]);
 
   const recordHistory = (snapshot = currentStateRef.current) => {
     const history = historyRef.current;
@@ -446,6 +462,8 @@ export default function App() {
         treeName={`${treeName} Family Tree`}
         viewMode={viewMode}
         onViewChange={setViewMode}
+        theme={theme}
+        onThemeChange={setTheme}
         generations={generations}
         activeGen={activeGen}
         onGenFilter={setActiveGen}

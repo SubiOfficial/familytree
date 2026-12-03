@@ -1,24 +1,27 @@
 :root {
-  color-scheme: light dark;
-  --bg: #fafafa;
+  color-scheme: light;
+  --bg: #f7f7f7;
   --ink: #141414;
   --card: #ffffff;
   --muted: #666666;
   --border: #e7e7e7;
   --connector: #c0c0c0;
   --heart: #e14f68;
+  --action-button-color: #666666;
+  --action-button-border: #b7b7b7;
   --header-height: 48px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1117;
-    --ink: #e6edf3;
-    --card: #161b22;
-    --muted: #9da7b3;
-    --border: #30363d;
-    --connector: #48515d;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0f14;
+  --ink: #e6e8ed;
+  --card: #292b30;
+  --muted: #a4a8b0;
+  --border: #41444b;
+  --connector: #555a64;
+  --action-button-color: #c4c9d0;
+  --action-button-border: #747d88;
 }
 
 * {
@@ -73,9 +76,22 @@ body.panning * {
 
 .header-title .heart {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: 28px;
+  height: 28px;
   margin-top: 0;
+  transform-origin: center;
+  animation: header-heart-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes header-heart-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-title .heart {
+    animation: none;
+  }
 }
 
 .header-title-text {
@@ -86,8 +102,60 @@ body.panning * {
 
 .header-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-shrink: 0;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.theme-toggle-track {
+  display: flex;
+  align-items: center;
+  width: 30px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 10px;
+  background: #d7d9de;
+  transition: background .2s ease;
+}
+
+.theme-toggle-thumb {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  color: #555b66;
+  font-size: 10px;
+  line-height: 1;
+  transition: transform .2s ease;
+}
+
+.theme-toggle[aria-checked="true"] .theme-toggle-track {
+  background: #555b66;
+}
+
+.theme-toggle[aria-checked="true"] .theme-toggle-thumb {
+  transform: translateX(12px);
+  background: #25272c;
+  color: #f2d879;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #7187ed;
+  outline-offset: 2px;
 }
 
 .storage-error {
@@ -947,9 +1015,14 @@ body.panning * {
   border-color: var(--border);
 }
 
-.mini.branch-toggle {
-  color: #39704e;
-  border-color: #c9e5ce;
+.actions > .mini {
+  color: var(--action-button-color);
+  border-color: var(--action-button-border);
+}
+
+.actions > .mini:hover {
+  color: var(--action-button-color);
+  border-color: color-mix(in srgb, var(--action-button-border) 75%, var(--action-button-color));
 }
 
 /* ---------- Focus / blur ---------- */
@@ -1586,50 +1659,64 @@ body.panning * {
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  .root-badge {
-    border-color: #66542a;
-    background: #302718;
-    color: #f0d47a;
-  }
+:root[data-theme="dark"] .root-badge {
+  border-color: #66542a;
+  background: #302718;
+  color: #f0d47a;
+}
 
-  .birth-order-badge {
-    background: #382e1b;
-    color: #f4d276;
-  }
+:root[data-theme="dark"] .birth-order-badge {
+  background: #382e1b;
+  color: #f4d276;
+}
 
-  .gender-badge.gender-male {
-    border-color: #36583f;
-    background: #1b2b20;
-    color: #9bd3a5;
-  }
+:root[data-theme="dark"] .gender-badge.gender-male {
+  border-color: #36583f;
+  background: #1b2b20;
+  color: #9bd3a5;
+}
 
-  .gender-badge.gender-female {
-    border-color: #61374a;
-    background: #301d27;
-    color: #ef9fbc;
-  }
+:root[data-theme="dark"] .gender-badge.gender-female {
+  border-color: #61374a;
+  background: #301d27;
+  color: #ef9fbc;
+}
 
-  .gender-badge.gender-unknown {
-    border-color: #454d58;
-    background: #252a31;
-    color: #b6bec8;
-  }
+:root[data-theme="dark"] .gender-badge.gender-unknown {
+  border-color: #454d58;
+  background: #252a31;
+  color: #b6bec8;
+}
 
-  .mini.branch-toggle {
-    border-color: #36583f;
-    color: #9bd3a5;
-  }
+:root[data-theme="dark"] .group-badge {
+  border-color: #344a73;
+  background: #202b43;
+  color: #b4c8ff;
+}
 
-  .group-badge {
-    border-color: #344a73;
-    background: #202b43;
-    color: #b4c8ff;
-  }
+:root[data-theme="dark"] .gen-badge {
+  background: color-mix(in srgb, var(--generation-color, var(--card)) 25%, var(--card));
+  border-color: color-mix(in srgb, var(--generation-color, var(--border)) 55%, var(--border));
+  color: var(--ink);
+}
 
-  .gen-badge {
-    background: color-mix(in srgb, var(--generation-color, var(--card)) 25%, var(--card));
-    border-color: color-mix(in srgb, var(--generation-color, var(--border)) 55%, var(--border));
-    color: var(--ink);
-  }
+:root[data-theme="dark"] .photo {
+  background: color-mix(in srgb, color-mix(in srgb, var(--card) 80%, var(--ink)) 90%, var(--bg));
+  border-color: color-mix(in srgb, var(--border) 60%, var(--card));
+}
+
+:root[data-theme="dark"] .photo svg {
+  opacity: .65;
+}
+
+:root[data-theme="dark"] .hd-item.active,
+:root[data-theme="dark"] .gen-option.active {
+  border-color: #454d75;
+  background: #252a43;
+  color: #b4c8ff;
+}
+
+:root[data-theme="dark"] .tv-detail-child-tag:hover {
+  background: #252a43;
+  border-color: #454d75;
 }

@@ -7,7 +7,7 @@ const VIEWS = [
   { key: 'table', label: 'Table View', icon: '▦' },
 ];
 
-export default function Header({ treeName, viewMode, onViewChange, generations, activeGen, onGenFilter }) {
+export default function Header({ treeName, viewMode, onViewChange, theme, onThemeChange, generations, activeGen, onGenFilter }) {
   const [showModes, setShowModes] = useState(false);
   const [showGens, setShowGens] = useState(false);
 
@@ -35,6 +35,19 @@ export default function Header({ treeName, viewMode, onViewChange, generations, 
           )}
         </div>
         <MusicControl />
+        <button
+          className="theme-toggle"
+          type="button"
+          role="switch"
+          aria-checked={theme === 'dark'}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          onClick={() => onThemeChange(theme === 'dark' ? 'light' : 'dark')}
+        >
+          <span className="theme-toggle-track" aria-hidden="true">
+            <span className="theme-toggle-thumb">{theme === 'dark' ? '☾' : '☀'}</span>
+          </span>
+        </button>
         <div className="header-dropdown-wrap">
           <button className="header-btn" onClick={() => { setShowModes(m => !m); setShowGens(false); }}>
             {VIEWS.find(v => v.key === viewMode)?.icon} Mode

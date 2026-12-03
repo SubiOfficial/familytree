@@ -48,4 +48,5 @@ src/
 - + Child increases the child count; Collapse/Expand toggles the branch label.
 - + Partner turns a single card into a partner card.
 - Set as Root Node moves the root highlight to that card.
+- Use the header switch to change between light and dark mode; the choice is saved in this browser.
 - × deletes the card.
