@@ -1,20 +1,63 @@
 :root {
+  color-scheme: light dark;
   --bg: #fafafa;
   --ink: #141414;
   --card: #ffffff;
-  --muted: #8a8a8a;
+  --muted: #666666;
   --border: #e7e7e7;
+  --connector: #c0c0c0;
   --heart: #e14f68;
   --header-height: 48px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121213;
-    --ink: #f3f3f3;
-    --card: #1c1c1e;
-    --muted: #9a9a9a;
-    --border: #2c2c2e;
+    --bg: #0d1117;
+    --ink: #e6edf3;
+    --card: #161b22;
+    --muted: #9da7b3;
+    --border: #30363d;
+    --connector: #48515d;
+  }
+
+  .root-badge {
+    border-color: #66542a;
+    background: #302718;
+    color: #f0d47a;
+  }
+
+  .birth-order-badge {
+    background: #382e1b;
+    color: #f4d276;
+  }
+
+  .gender-badge.gender-male {
+    border-color: #36583f;
+    background: #1b2b20;
+    color: #9bd3a5;
+  }
+
+  .gender-badge.gender-female {
+    border-color: #61374a;
+    background: #301d27;
+    color: #ef9fbc;
+  }
+
+  .gender-badge.gender-unknown {
+    border-color: #454d58;
+    background: #252a31;
+    color: #b6bec8;
+  }
+
+  .mini.branch-toggle {
+    border-color: #36583f;
+    color: #9bd3a5;
+  }
+
+  .group-badge {
+    border-color: #344a73;
+    background: #202b43;
+    color: #b4c8ff;
   }
 }
 
@@ -961,9 +1004,7 @@ body.panning * {
 }
 
 .unit.blurred {
-  opacity: .5;
   pointer-events: none;
-  transition: opacity .2s;
 }
 
 .unit.focused {

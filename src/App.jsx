@@ -467,7 +467,7 @@ export default function App() {
                   key={i}
                   d={`M ${line.from.x} ${fromY} V ${midY} H ${line.to.x} V ${toY}`}
                   fill="none"
-                  stroke="#c0c0c0"
+                  stroke="var(--connector)"
                   strokeWidth="2"
                   strokeDasharray="6 4"
                 />
@@ -483,7 +483,7 @@ export default function App() {
             const genColor = gen?.color || null;
             const genLabel = gen ? `Generation ${formatGen(gen.number, gen.format)}` : null;
             const cardNode = { ...node, childCount, isFocused, isBlurred, nearEdges, genLabel, genColor };
-            const cardBg = node.color || (genColor ? `color-mix(in srgb, ${genColor} 15%, white)` : undefined);
+            const cardBg = node.color || (genColor ? `color-mix(in srgb, ${genColor} 15%, var(--card))` : undefined);
             const rootColor = node.isRoot && node.color ? node.color : undefined;
             const edgeShadows = [];
             if (nearEdges) {
