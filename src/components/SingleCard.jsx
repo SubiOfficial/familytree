@@ -45,7 +45,7 @@ export default function SingleCard({ node, style, onUpdatePerson, onUpdateGender
       </div>
       {node.isRoot && <span className="root-badge">Root node</span>}
       {node.group && <span className="group-badge">{node.group}</span>}
-      {node.genLabel && <span className="gen-badge" style={{ background: node.genColor, borderColor: node.genColor }}>{node.genLabel}</span>}
+      {node.genLabel && <span className="gen-badge" style={{ '--generation-color': node.genColor }}>{node.genLabel}</span>}
       {Number.isSafeInteger(node.birthOrder) && node.birthOrder > 0 && (
         <span className="birth-order-badge" title={`Birth order ${formatBirthOrder(node.birthOrder)}`} aria-label={`Birth order ${formatBirthOrder(node.birthOrder)}`}>
           {formatBirthOrder(node.birthOrder)}

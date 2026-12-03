@@ -19,46 +19,6 @@
     --border: #30363d;
     --connector: #48515d;
   }
-
-  .root-badge {
-    border-color: #66542a;
-    background: #302718;
-    color: #f0d47a;
-  }
-
-  .birth-order-badge {
-    background: #382e1b;
-    color: #f4d276;
-  }
-
-  .gender-badge.gender-male {
-    border-color: #36583f;
-    background: #1b2b20;
-    color: #9bd3a5;
-  }
-
-  .gender-badge.gender-female {
-    border-color: #61374a;
-    background: #301d27;
-    color: #ef9fbc;
-  }
-
-  .gender-badge.gender-unknown {
-    border-color: #454d58;
-    background: #252a31;
-    color: #b6bec8;
-  }
-
-  .mini.branch-toggle {
-    border-color: #36583f;
-    color: #9bd3a5;
-  }
-
-  .group-badge {
-    border-color: #344a73;
-    background: #202b43;
-    color: #b4c8ff;
-  }
 }
 
 * {
@@ -1112,6 +1072,8 @@ body.panning * {
   white-space: nowrap;
   z-index: 3;
   border: 1px solid;
+  background: var(--generation-color, var(--card));
+  border-color: var(--generation-color, var(--border));
 }
 
 /* ---------- Generation dialog ---------- */
@@ -1621,5 +1583,53 @@ body.panning * {
 @media (max-width: 420px) {
   .unit.single-node {
     transform: translate(-50%, -50%) scale(.9);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .root-badge {
+    border-color: #66542a;
+    background: #302718;
+    color: #f0d47a;
+  }
+
+  .birth-order-badge {
+    background: #382e1b;
+    color: #f4d276;
+  }
+
+  .gender-badge.gender-male {
+    border-color: #36583f;
+    background: #1b2b20;
+    color: #9bd3a5;
+  }
+
+  .gender-badge.gender-female {
+    border-color: #61374a;
+    background: #301d27;
+    color: #ef9fbc;
+  }
+
+  .gender-badge.gender-unknown {
+    border-color: #454d58;
+    background: #252a31;
+    color: #b6bec8;
+  }
+
+  .mini.branch-toggle {
+    border-color: #36583f;
+    color: #9bd3a5;
+  }
+
+  .group-badge {
+    border-color: #344a73;
+    background: #202b43;
+    color: #b4c8ff;
+  }
+
+  .gen-badge {
+    background: color-mix(in srgb, var(--generation-color, var(--card)) 25%, var(--card));
+    border-color: color-mix(in srgb, var(--generation-color, var(--border)) 55%, var(--border));
+    color: var(--ink);
   }
 }
