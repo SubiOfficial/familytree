@@ -441,6 +441,7 @@ export default function App() {
         return gen && gen.number === activeGen;
       })
     : unhiddenNodes;
+  const tableNodes = activeGen ? visibleNodes : nodes;
 
   const lines = [];
   for (const node of visibleNodes) {
@@ -467,8 +468,9 @@ export default function App() {
         generations={generations}
         activeGen={activeGen}
         onGenFilter={setActiveGen}
+        itemCount={viewMode === 'table' ? tableNodes.length : visibleNodes.length}
       />
-      {viewMode === 'table' && <TableView nodes={activeGen ? visibleNodes : nodes} generations={generations} />}
+      {viewMode === 'table' && <TableView nodes={tableNodes} generations={generations} />}
       {viewMode === 'canvas' && <main
         className="canvas"
         style={{ backgroundPosition: `${pan.x}px ${pan.y}px` }}

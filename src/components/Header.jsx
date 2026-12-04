@@ -7,7 +7,7 @@ const VIEWS = [
   { key: 'table', label: 'Table View', icon: '▦' },
 ];
 
-export default function Header({ treeName, viewMode, onViewChange, theme, onThemeChange, generations, activeGen, onGenFilter }) {
+export default function Header({ treeName, viewMode, onViewChange, theme, onThemeChange, generations, activeGen, onGenFilter, itemCount }) {
   const [showModes, setShowModes] = useState(false);
   const [showGens, setShowGens] = useState(false);
 
@@ -18,6 +18,10 @@ export default function Header({ treeName, viewMode, onViewChange, theme, onThem
         <span className="header-title-text">{treeName}</span>
       </h1>
       <div className="header-actions">
+        <span className="header-count" aria-label={`${viewMode === 'table' ? 'Rows' : 'Nodes'}: ${itemCount}`}>
+          <span>{viewMode === 'table' ? 'Rows' : 'Nodes'}</span>
+          <strong>{itemCount}</strong>
+        </span>
         <div className="header-dropdown-wrap">
           <button className="header-btn" onClick={() => { setShowGens(g => !g); setShowModes(false); }}>
             {activeGen ? `Gen ${activeGen}` : 'All Gens'}

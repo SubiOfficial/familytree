@@ -107,6 +107,25 @@ body.panning * {
   flex-shrink: 0;
 }
 
+.header-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.header-count strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
 .theme-toggle {
   display: grid;
   place-items: center;
