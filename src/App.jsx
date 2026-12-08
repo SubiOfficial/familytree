@@ -717,10 +717,14 @@ export default function App() {
                 boxShadow: `0 0 0 4px ${rootColor}33, ${edgeShadows.join(', ')}`,
               }),
             };
-            return node.type === 'partner' ? (
+            const isRootPartner = node.isRoot && node.type === 'partner';
+            const singleCardNode = isRootPartner
+              ? { ...cardNode, people: node.people.slice(0, 1) }
+              : cardNode;
+            return node.type === 'partner' && !isRootPartner ? (
               <PartnerCard key={node.id} node={cardNode} style={style} {...handlers} />
             ) : (
-              <SingleCard key={node.id} node={cardNode} style={style} {...handlers} />
+              <SingleCard key={node.id} node={singleCardNode} style={style} {...handlers} />
             );
           })}
         </div>
