@@ -73,7 +73,9 @@ export default function SingleCard({ node, style, language, onUpdatePerson, onUp
         </div>
       )}
       <div className="actions">
-        <button type="button" className="mini" onClick={() => onAddPartner?.(node.id)}>+ Partner</button>
+        {!node.isRoot && (
+          <button type="button" className="mini" onClick={() => onAddPartner?.(node.id)}>+ Partner</button>
+        )}
         <button type="button" className="mini" onClick={() => onAddChild?.(node.id)}>+ Child ({node.childCount})</button>
         {node.childCount > 0 && (
           <button type="button" className="mini branch-toggle" aria-expanded={expanded} onClick={() => onToggleBranch?.(node.id)}>
