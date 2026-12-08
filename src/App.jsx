@@ -7,8 +7,11 @@ import GenerationDialog from './components/GenerationDialog.jsx';
 import { formatGen } from './components/GenerationDialog.jsx';
 import Header from './components/Header.jsx';
 import TableView from './components/TableView.jsx';
+import DeleteConfirmDialog from './components/DeleteConfirmDialog.jsx';
+import FamilyDeityGallery from './components/FamilyDeityGallery.jsx';
 import { initialNodes } from './data.js';
 import { getDescendantIds, reorderSiblingNodesByBirthOrder } from './treeLayout.js';
+import { getPersonName } from './personName.js';
 
 let nextId = 100;
 
@@ -24,6 +27,14 @@ function loadNodes() {
     }
   } catch {}
   return initialNodes;
+}
+
+function loadLanguage() {
+  try {
+    return localStorage.getItem('familytree-language') === 'ta' ? 'ta' : 'en';
+  } catch {
+    return 'en';
+  }
 }
 
 function loadGenerations() {
@@ -85,13 +96,20 @@ export default function App() {
   const [generations, setGenerations] = useState(loadGenerations);
   const [genDialogNodeId, setGenDialogNodeId] = useState(null);
   const [viewMode, setViewMode] = useState('canvas');
+  const [familyDeityPage, setFamilyDeityPage] = useState('');
   const [theme, setTheme] = useState(loadTheme);
+  const [zoomPercent, setZoomPercent] = useState(100);
+  const [language, setLanguage] = useState(loadLanguage);
   const [activeGen, setActiveGen] = useState(null);
   const [storageError, setStorageError] = useState('');
+  const [hasLoadedNodeData, setHasLoadedNodeData] = useState(false);
   const readyToSave = useRef(false);
   const historyRef = useRef({ undo: [], redo: [] });
   const dragRef = useRef(null);
   const panRef = useRef(null);
+  const zoomRef = useRef(zoomPercent);
+  const zoomRestoreRef = useRef(null);
+  zoomRef.current = zoomPercent;
   const currentStateRef = useRef({ nodes, generations });
   currentStateRef.current = { nodes, generations };
 
@@ -101,6 +119,12 @@ export default function App() {
       localStorage.setItem('familytree-theme', theme);
     } catch {}
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('familytree-language', language);
+    } catch {}
+  }, [language]);
 
   const recordHistory = (snapshot = currentStateRef.current) => {
     const history = historyRef.current;
@@ -165,17 +189,75 @@ export default function App() {
           try { localStorage.setItem('familytree-nodes', JSON.stringify(data)); } catch {}
         }
         readyToSave.current = true;
+        setHasLoadedNodeData(true);
       })
       .catch(error => {
         console.error('Failed to load family-tree data:', error);
         setStorageError(`${error.message} Changes are only stored in this browser until cloud storage is available.`);
+        setHasLoadedNodeData(true);
       });
   }, []);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [locatorEnabled, setLocatorEnabled] = useState(true);
+  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  const canvasRef = useRef(null);
+  const hasAutoCenteredRef = useRef(false);
   const [ctxMenu, setCtxMenu] = useState(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState(null);
   const [editingNodeId, setEditingNodeId] = useState(null);
   const [focusedNodeId, setFocusedNodeId] = useState(null);
   const [nearOverlapEdges, setNearOverlapEdges] = useState({});
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const updateSize = () => {
+      const { width, height } = canvas.getBoundingClientRect();
+      setCanvasSize({ width, height });
+    };
+
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [viewMode, familyDeityPage]);
+
+  useEffect(() => {
+    if (
+      hasAutoCenteredRef.current ||
+      !hasLoadedNodeData ||
+      viewMode !== 'canvas' ||
+      familyDeityPage ||
+      !canvasSize.width ||
+      !canvasSize.height
+    ) return;
+
+    const canvas = canvasRef.current;
+    const root = nodes.find(node => node.isRoot) || nodes.find(node => !node.parentId);
+    if (!canvas || !root) return;
+
+    const familyNodeIds = [root.id, ...nodes.filter(node => node.parentId === root.id).map(node => node.id)];
+    const cards = familyNodeIds
+      .map(id => canvas.querySelector(`.unit[data-id="${id}"]`))
+      .filter(Boolean);
+    if (!cards.length) return;
+
+    const cardRects = cards.map(card => card.getBoundingClientRect());
+    const left = Math.min(...cardRects.map(rect => rect.left));
+    const right = Math.max(...cardRects.map(rect => rect.right));
+    const top = Math.min(...cardRects.map(rect => rect.top));
+    const bottom = Math.max(...cardRects.map(rect => rect.bottom));
+    const canvasRect = canvas.getBoundingClientRect();
+    const offsetX = canvasRect.left + canvasRect.width / 2 - (left + right) / 2;
+    const offsetY = canvasRect.top + canvasRect.height / 2 - (top + bottom) / 2;
+
+    hasAutoCenteredRef.current = true;
+    setPan(currentPan => ({
+      x: currentPan.x + offsetX,
+      y: currentPan.y + offsetY,
+    }));
+  }, [canvasSize, familyDeityPage, hasLoadedNodeData, nodes, viewMode]);
 
   useEffect(() => {
     try { localStorage.setItem('familytree-nodes', JSON.stringify(nodes)); } catch {}
@@ -245,6 +327,45 @@ export default function App() {
     setCtxMenu({ id, x: e.clientX, y: e.clientY });
   };
 
+  const handleZoomChange = (nextZoom) => {
+    const safeZoom = Math.min(200, Math.max(0, nextZoom));
+    if (safeZoom === zoomPercent) return;
+
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const { width, height } = canvas.getBoundingClientRect();
+      const centerX = width / 2;
+      const centerY = height / 2;
+      if (zoomPercent > 0) {
+        if (safeZoom === 0) {
+          zoomRestoreRef.current = { zoomPercent, pan };
+        }
+        const ratio = safeZoom / zoomPercent;
+        setPan(currentPan => ({
+          x: centerX - (centerX - currentPan.x) * ratio,
+          y: centerY - (centerY - currentPan.y) * ratio,
+        }));
+      } else if (safeZoom > 0) {
+        const previousZoom = zoomRestoreRef.current;
+        if (previousZoom) {
+          const ratio = safeZoom / previousZoom.zoomPercent;
+          setPan({
+            x: centerX - (centerX - previousZoom.pan.x) * ratio,
+            y: centerY - (centerY - previousZoom.pan.y) * ratio,
+          });
+        } else {
+          const root = nodes.find(node => node.isRoot) || nodes.find(node => !node.parentId);
+          setPan({
+            x: centerX - (root?.x || 0) * safeZoom / 100,
+            y: centerY - (root?.y || 0) * safeZoom / 100,
+          });
+        }
+      }
+    }
+
+    setZoomPercent(safeZoom);
+  };
+
   const handleSetBirthOrder = (id, birthOrder) => {
     const target = nodes.find(node => node.id === id);
     if (!target) return 'This node is no longer available.';
@@ -281,8 +402,9 @@ export default function App() {
       }
       if (dragRef.current) {
         const { startMouseX, startMouseY, positions } = dragRef.current;
-        const dx = e.clientX - startMouseX;
-        const dy = e.clientY - startMouseY;
+        const dragScale = Math.max(zoomRef.current / 100, 0.01);
+        const dx = (e.clientX - startMouseX) / dragScale;
+        const dy = (e.clientY - startMouseY) / dragScale;
         if (dx !== 0 || dy !== 0) dragRef.current.moved = true;
         setNodes(ns => {
           const updated = ns.map(n =>
@@ -362,6 +484,21 @@ export default function App() {
     };
   }, []);
 
+  const confirmDeleteNode = () => {
+    if (pendingDeleteId === null) return;
+    if (!nodes.some(node => node.id === pendingDeleteId)) {
+      setPendingDeleteId(null);
+      return;
+    }
+
+    recordHistory();
+    setNodes(ns => {
+      const toRemove = new Set([pendingDeleteId, ...getDescendantIds(pendingDeleteId, ns)]);
+      return ns.filter(node => !toRemove.has(node.id));
+    });
+    setPendingDeleteId(null);
+  };
+
   const handlers = {
     onUpdatePerson: (id, idx, person) =>
       update(id, n => ({ ...n, people: n.people.map((p, i) => (i === idx ? person : p)) })),
@@ -369,11 +506,7 @@ export default function App() {
       update(id, n => ({ ...n, gender })),
     onDelete: (id) => {
       if (!nodes.some(node => node.id === id)) return;
-      recordHistory();
-      setNodes(ns => {
-        const toRemove = new Set([id, ...getDescendantIds(id, ns)]);
-        return ns.filter(n => !toRemove.has(n.id));
-      });
+      setPendingDeleteId(id);
     },
     onAddChild: (parentId) => {
       if (!nodes.some(node => node.id === parentId)) return;
@@ -422,6 +555,7 @@ export default function App() {
     editingNodeId,
     onEditDone: () => setEditingNodeId(null),
     focusedNodeId,
+    language,
     onFocusNode: (id) => setFocusedNodeId(prev => prev === id ? null : id),
   };
 
@@ -453,7 +587,50 @@ export default function App() {
 
   const ctxNode = ctxMenu ? nodes.find(n => n.id === ctxMenu.id) : null;
 
-  const treeName = nodes.find(n => n.isRoot)?.people[0]?.name || 'Family Tree';
+  const treeName = getPersonName(nodes.find(n => n.isRoot)?.people[0], language) || 'Family Tree';
+  let nearestOffscreenIndicator = null;
+  let nearestOffscreenDistance = Infinity;
+  if (canvasSize.width > 0 && canvasSize.height > 0) {
+    const centerX = canvasSize.width / 2;
+    const centerY = canvasSize.height / 2;
+    const arrows = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
+
+    for (const node of visibleNodes) {
+      const x = node.x * zoomPercent / 100 + pan.x;
+      const y = node.y * zoomPercent / 100 + pan.y;
+      if (x >= 0 && x <= canvasSize.width && y >= 0 && y <= canvasSize.height) continue;
+
+      const outsideX = x < 0 ? -x : x > canvasSize.width ? x - canvasSize.width : 0;
+      const outsideY = y < 0 ? -y : y > canvasSize.height ? y - canvasSize.height : 0;
+      const distance = outsideX ** 2 + outsideY ** 2;
+      if (distance >= nearestOffscreenDistance) continue;
+      nearestOffscreenDistance = distance;
+
+      const dx = x - centerX;
+      const dy = y - centerY;
+      const scale = Math.min(
+        dx === 0 ? Infinity : (centerX - 16) / Math.abs(dx),
+        dy === 0 ? Infinity : (centerY - 16) / Math.abs(dy),
+      );
+      const edgeX = centerX + dx * scale;
+      const edgeY = centerY + dy * scale;
+      const marginX = Math.min(84, centerX);
+      const marginY = Math.min(36, centerY);
+      const direction = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
+      const name = node.people.map(person => getPersonName(person, language)).join(' & ');
+
+      nearestOffscreenIndicator = {
+        node,
+        name,
+        arrow: arrows[direction],
+        left: Math.max(marginX, Math.min(canvasSize.width - marginX, edgeX)),
+        top: Math.max(marginY, Math.min(canvasSize.height - marginY, edgeY)),
+      };
+    }
+  }
+  const offscreenIndicators = locatorEnabled && nearestOffscreenIndicator
+    ? [nearestOffscreenIndicator]
+    : [];
 
   return (
     <>
@@ -463,20 +640,32 @@ export default function App() {
         treeName={`${treeName} Family Tree`}
         viewMode={viewMode}
         onViewChange={setViewMode}
+        onDeitySelect={setFamilyDeityPage}
         theme={theme}
         onThemeChange={setTheme}
         generations={generations}
         activeGen={activeGen}
         onGenFilter={setActiveGen}
+        locatorEnabled={locatorEnabled}
+        onLocatorChange={setLocatorEnabled}
+        language={language}
+        onLanguageChange={setLanguage}
+        showZoomControl={viewMode === 'canvas' && !familyDeityPage}
+        zoomPercent={zoomPercent}
+        onZoomChange={handleZoomChange}
         itemCount={viewMode === 'table' ? tableNodes.length : visibleNodes.length}
       />
-      {viewMode === 'table' && <TableView nodes={tableNodes} generations={generations} />}
-      {viewMode === 'canvas' && <main
+      {familyDeityPage ? (
+        <FamilyDeityGallery deity={familyDeityPage} onBack={() => setFamilyDeityPage('')} />
+      ) : viewMode === 'table' ? (
+        <TableView nodes={tableNodes} generations={generations} language={language} />
+      ) : <main
+        ref={canvasRef}
         className="canvas"
         style={{ backgroundPosition: `${pan.x}px ${pan.y}px` }}
         onPointerDown={handleCanvasPointerDown}
       >
-        <div className="world" style={{ transform: `translate(${pan.x}px, ${pan.y}px)` }}>
+        <div className="world" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoomPercent / 100})` }}>
           <svg className="connectors" width="1" height="1">
             {lines.map((line, i) => {
               const fromY = line.from.y;
@@ -501,7 +690,7 @@ export default function App() {
             const nearEdges = nearOverlapEdges[node.id] || null;
             const gen = node.generationId ? generations.find(g => g.id === node.generationId) : null;
             const genColor = gen?.color || null;
-            const genLabel = gen ? `Generation ${formatGen(gen.number, gen.format)}` : null;
+            const genLabel = gen ? `${language === 'ta' ? 'தலைமுறை' : 'Generation'} ${formatGen(gen.number, gen.format)}` : null;
             const cardNode = { ...node, childCount, isFocused, isBlurred, nearEdges, genLabel, genColor };
             const cardBg = node.color || (genColor ? `color-mix(in srgb, ${genColor} 15%, var(--card))` : undefined);
             const rootColor = node.isRoot && node.color ? node.color : undefined;
@@ -535,6 +724,27 @@ export default function App() {
             );
           })}
         </div>
+        {offscreenIndicators.map(({ node, name, arrow, left, top }) => (
+          <button
+            key={node.id}
+            type="button"
+            className="offscreen-node-indicator"
+            style={{ left, top }}
+            title={`Locate ${name}`}
+            aria-label={`Locate off-screen node ${name}`}
+            onPointerDown={event => event.stopPropagation()}
+            onClick={event => {
+              event.stopPropagation();
+              setPan({
+                x: canvasSize.width / 2 - node.x * zoomPercent / 100,
+                y: canvasSize.height / 2 - node.y * zoomPercent / 100,
+              });
+            }}
+          >
+            <span className="offscreen-node-arrow" aria-hidden="true">{arrow}</span>
+            <span className="offscreen-node-name">{name}</span>
+          </button>
+        ))}
       </main>}
       {ctxNode && (
         <ContextMenu
@@ -545,6 +755,13 @@ export default function App() {
           onClose={() => setCtxMenu(null)}
           onDelete={handlers.onDelete}
           onEdit={(id) => setEditingNodeId(id)}
+          onSetTamilNames={(id, tamilNames) => update(id, node => ({
+            ...node,
+            people: node.people.map((person, index) => ({
+              ...person,
+              nameTa: (tamilNames[index] || '').trim(),
+            })),
+          }))}
           onSetColor={(id, color) => update(id, n => ({ ...n, color }))}
           onSetDescription={(id, description) => update(id, n => ({ ...n, description }))}
           onSetGroup={(id, group) => update(id, n => ({ ...n, group }))}
@@ -560,6 +777,7 @@ export default function App() {
             node={targetNode}
             generations={generations}
             allNodes={nodes}
+            language={language}
             onClose={() => setGenDialogNodeId(null)}
             onSave={(gen, isNew, selectedIds) => {
               recordHistory();
@@ -577,6 +795,12 @@ export default function App() {
           />
         );
       })()}
+      {pendingDeleteId !== null && (
+        <DeleteConfirmDialog
+          onClose={() => setPendingDeleteId(null)}
+          onConfirm={confirmDeleteNode}
+        />
+      )}
     </>
   );
 }

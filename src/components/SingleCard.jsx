@@ -4,7 +4,7 @@ import GenderBadge from './GenderBadge.jsx';
 import DescDisplay from './DescDisplay.jsx';
 import { formatBirthOrder } from '../birthOrder.js';
 
-export default function SingleCard({ node, style, onUpdatePerson, onUpdateGender, onDelete, onAddPartner, onAddChild, onToggleBranch, onDragStart, onContextMenu, editingNodeId, onEditDone, focusedNodeId, onFocusNode }) {
+export default function SingleCard({ node, style, language, onUpdatePerson, onUpdateGender, onDelete, onAddPartner, onAddChild, onToggleBranch, onDragStart, onContextMenu, editingNodeId, onEditDone, focusedNodeId, onFocusNode }) {
   const person = node.people[0];
   const expanded = !node.collapsed;
   const nameRef = useRef(null);
@@ -28,13 +28,13 @@ export default function SingleCard({ node, style, onUpdatePerson, onUpdateGender
   return (
     <article
       className={classes.join(' ')}
-      aria-label={`Family tree card for ${person.name}`}
+      aria-label={`Family tree card for ${language === 'ta' ? person.nameTa || person.name : person.name}`}
       data-id={node.id}
       style={style}
       onContextMenu={(e) => onContextMenu?.(node.id, e)}
       onClick={(e) => { if (!node.isFocused && !e.target.closest('button') && !e.target.closest('.drag-handle') && !e.target.closest('.nm')) onFocusNode?.(node.id); }}
     >
-      <GenderBadge gender={node.gender} />
+      <GenderBadge gender={node.gender} language={language} />
       <div className="card-topbar">
         <div className="drag-handle" onPointerDown={(e) => onDragStart?.(node.id, e)}>
           <span className="dot" /><span className="dot" />
@@ -56,6 +56,7 @@ export default function SingleCard({ node, style, onUpdatePerson, onUpdateGender
           nodeId={node.id}
           index={0}
           person={person}
+          language={language}
           photoLabel="Profile photo placeholder"
           onChange={(p) => onUpdatePerson?.(node.id, 0, p)}
           onGenderDetect={(g) => onUpdateGender?.(node.id, g)}

@@ -24,7 +24,7 @@ Open the URL Vite prints (usually http://localhost:5173).
 3. In the Vercel project, create a **private** Blob store and connect it to the project. Make sure the connection adds `BLOB_STORE_ID` and enables Vercel OIDC, or add `BLOB_READ_WRITE_TOKEN` as a server-side environment variable.
 4. Redeploy after connecting the store.
 
-The `/api/nodes` Vercel Function stores data in Blob instead of the deployment filesystem. When the Blob data file is first requested, it is initialized with the app's default root node. Existing records in `data/db.json` are not automatically migrated. The Blob itself is private, but the app currently has no login, so its API can be used by anyone who can reach the deployed site. Add authentication before using it for data that must be restricted.
+The `/api/nodes` Vercel Function stores the tree, including compressed node profile images, in a private Blob at `familytree/db.json`; `/api/family-deities` stores gallery images in a separate private Blob. Blob data is outside the deployment filesystem and remains available after redeployments. Connect the Blob store before deploying; the local `data/db.json` file is not automatically migrated to Blob. The Blobs themselves are private, but the app currently has no login, so its APIs can be used by anyone who can reach the deployed site. Add authentication before using them for data that must be restricted.
 
 ## Structure
 
@@ -34,19 +34,27 @@ src/
   data.js                 default nodes (id 5 "Unknown", id 1 "Grandpa & Grandma")
   styles.css              all card CSS, copied from the source
   components/
+    FamilyDeityPicker.jsx family deity selector in the main header
+    FamilyDeityGallery.jsx dedicated family deity image gallery
+    DeleteConfirmDialog.jsx
     Icons.jsx             shared #cam / #hrt SVG symbols
-    Person.jsx            React version of personHTML()
+    Person.jsx            person profile and image upload
     GenderBadge.jsx
     SingleCard.jsx        single-person node
     PartnerCard.jsx       partner node (root badge, heart, branch toggle)
+  genderLabel.js          shared English/Tamil gender labels
+  imageProcessing.js     shared WebP image compression
 ```
 
 ## Interactions
 
 - Click a photo circle to pick an image.
 - Double-click a name to edit it; Enter or click away to save.
+- Right-click a node and choose **Add Tamil Name** or **Edit Tamil Name** to save exact Tamil spellings for each person on that node. Choose Tamil in the header to view those names in Canvas and Table View; the language selection and Tamil names persist across refreshes.
+- With Tamil selected, node generation badges and gender labels use Tamil in Canvas and Table View.
 - + Child increases the child count; Collapse/Expand toggles the branch label.
 - + Partner turns a single card into a partner card.
 - Set as Root Node moves the root highlight to that card.
 - Use the header switch to change between light and dark mode; the choice is saved in this browser.
+- Choose a Family Deity from the main header menu to open its image gallery. Images are compressed and saved by the server; adjust tile size with the zoom percentage slider. Desktop cards follow each photo's aspect ratio and show a ratio label, while the mobile layout remains centered. Each image's options menu can save a location, paste a Google Maps share URL, open that exact link, or delete the image. No Maps API key is required.
 - × deletes the card.

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 
 const COLORS = [
   { label: 'None', value: '' },
@@ -12,16 +12,32 @@ const COLORS = [
   { label: 'Teal', value: '#ccfbf1' },
 ];
 
-export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onEdit, onSetColor, onSetDescription, onSetGroup, onSetGeneration, onSetBirthOrder }) {
+export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onEdit, onSetTamilNames, onSetColor, onSetDescription, onSetGroup, onSetGeneration, onSetBirthOrder }) {
   const [sub, setSub] = useState(null);
   const existing = typeof node.description === 'object' && node.description ? node.description : { en: node.description || '', ta: '' };
   const [descEn, setDescEn] = useState(existing.en);
   const [descTa, setDescTa] = useState(existing.ta);
   const [descTab, setDescTab] = useState('en');
+  const [tamilNames, setTamilNames] = useState(() => node.people.map(person => person.nameTa || ''));
   const [groupName, setGroupName] = useState('');
   const [birthOrder, setBirthOrder] = useState(node.birthOrder == null ? '' : String(node.birthOrder));
   const [birthOrderError, setBirthOrderError] = useState('');
   const colorRef = useRef(null);
+  const menuRef = useRef(null);
+  const [menuPosition, setMenuPosition] = useState({ x, y });
+  const hasTamilNames = node.people.some(person => person.nameTa?.trim());
+  const tamilNamesLabel = node.people.length > 1 ? 'Tamil Names' : 'Tamil Name';
+
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+    const { width, height } = menu.getBoundingClientRect();
+    const margin = 8;
+    setMenuPosition({
+      x: Math.max(margin, Math.min(x, window.innerWidth - width - margin)),
+      y: Math.max(margin, Math.min(y, window.innerHeight - height - margin)),
+    });
+  }, [x, y, sub, node.id]);
 
   useEffect(() => {
     const el = colorRef.current;
@@ -33,6 +49,12 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
 
   const handleDescSave = () => {
     onSetDescription(node.id, { en: descEn, ta: descTa });
+    onClose();
+  };
+
+  const handleTamilNamesSave = (event) => {
+    event.preventDefault();
+    onSetTamilNames(node.id, tamilNames);
     onClose();
   };
 
@@ -75,10 +97,13 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
 
   return (
     <div className="ctx-overlay" onMouseDown={onClose}>
-      <div className="ctx-menu" style={{ left: x, top: y }} onMouseDown={(e) => e.stopPropagation()}>
+      <div ref={menuRef} className="ctx-menu" style={{ left: menuPosition.x, top: menuPosition.y }} onMouseDown={(e) => e.stopPropagation()}>
         {sub === null && (
           <>
             <button className="ctx-item" onClick={() => { onEdit(node.id); onClose(); }}>Edit Name</button>
+            <button className="ctx-item" onClick={() => setSub('tamil-names')}>
+              {hasTamilNames ? 'Edit' : 'Add'} {tamilNamesLabel}
+            </button>
             <button className="ctx-item" onClick={() => { onDelete(node.id); onClose(); }}>Delete</button>
             <button className="ctx-item" onClick={() => setSub('color')}>Color</button>
             {(existing.en || existing.ta) ? (
@@ -154,6 +179,36 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
               />
             )}
             <button className="ctx-item ctx-save" onClick={handleDescSave}>Save</button>
+          </>
+        )}
+
+        {sub === 'tamil-names' && (
+          <>
+            <div className="ctx-header">
+              <button type="button" className="ctx-back" onClick={() => setSub(null)}>&larr;</button>
+              <span>{hasTamilNames ? 'Edit' : 'Add'} {tamilNamesLabel}</span>
+            </div>
+            <form className="ctx-tamil-names-form" onSubmit={handleTamilNamesSave}>
+              {node.people.map((person, index) => (
+                <label className="ctx-tamil-name-field" key={`${node.id}-${index}`}>
+                  <span className="ctx-tamil-name-label">{person.name || `Person ${index + 1}`}</span>
+                  <input
+                    className="ctx-input"
+                    type="text"
+                    value={tamilNames[index] || ''}
+                    onChange={event => {
+                      const value = event.target.value;
+                      setTamilNames(names => names.map((name, nameIndex) => nameIndex === index ? value : name));
+                    }}
+                    placeholder="தமிழ் பெயரை உள்ளிடவும்"
+                    autoFocus={index === 0}
+                  />
+                </label>
+              ))}
+              <button type="submit" className="ctx-item ctx-save">
+                Save {tamilNamesLabel}
+              </button>
+            </form>
           </>
         )}
 

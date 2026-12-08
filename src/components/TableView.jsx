@@ -1,11 +1,13 @@
 import { Fragment, useState } from 'react';
 import { formatGen } from './GenerationDialog.jsx';
+import { getPersonName } from '../personName.js';
+import { getGenderLabel } from '../genderLabel.js';
 
-function PersonAvatar({ person, size }) {
+function PersonAvatar({ person, size, language }) {
   return (
     <span className={`tv-avatar tv-avatar-${size}`}>
       {person?.img
-        ? <img src={person.img} alt={person.name ? `${person.name} photo` : ''} />
+        ? <img src={person.img} alt={getPersonName(person, language) ? `${getPersonName(person, language)} photo` : ''} />
         : (
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 12a4.25 4.25 0 1 0 0-8.5 4.25 4.25 0 0 0 0 8.5Zm0 2c-4.3 0-7.5 2.3-7.5 5.2V21h15v-1.8c0-2.9-3.2-5.2-7.5-5.2Z" />
@@ -15,7 +17,7 @@ function PersonAvatar({ person, size }) {
   );
 }
 
-export default function TableView({ nodes, generations }) {
+export default function TableView({ nodes, generations, language = 'en' }) {
   const [expandedId, setExpandedId] = useState(null);
 
   const sorted = [...nodes].sort((a, b) => {
@@ -30,10 +32,10 @@ export default function TableView({ nodes, generations }) {
       <table className="tv-table">
         <thead>
           <tr>
-            <th>Gen</th>
+            <th>{language === 'ta' ? 'தலைமுறை' : 'Gen'}</th>
             <th>Name</th>
             <th>Partner</th>
-            <th>Gender</th>
+            <th>{language === 'ta' ? 'பாலினம்' : 'Gender'}</th>
             <th>Children</th>
             <th>Description</th>
           </tr>
@@ -47,18 +49,24 @@ export default function TableView({ nodes, generations }) {
             const description = typeof n.description === 'string'
               ? n.description
               : n.description?.en || n.description?.ta || '';
+            const genderLabel = getGenderLabel(n.gender, language);
+            const genderDetail = n.gender === 'male'
+              ? `♂ ${genderLabel}`
+              : n.gender === 'female'
+                ? `♀ ${genderLabel}`
+                : genderLabel;
             return (
               <Fragment key={n.id}>
                 <tr className={isOpen ? 'tv-row-active' : ''} style={{ background: gen?.color ? gen.color + '25' : '' }}>
                   <td><span className="tv-gen" style={{ background: gen?.color || '#eee' }}>{gen ? formatGen(gen.number, gen.format) : '-'}</span></td>
                   <td className="tv-name tv-clickable" onClick={() => setExpandedId(isOpen ? null : n.id)}>
                     <span className="tv-name-content">
-                      <PersonAvatar person={n.people[0]} size="row" />
-                      <span className="tv-name-text">{n.people[0]?.name}</span>
+                      <PersonAvatar person={n.people[0]} size="row" language={language} />
+                      <span className="tv-name-text">{getPersonName(n.people[0], language)}</span>
                       <button
                         type="button"
                         className="tv-toggle"
-                        aria-label={`${isOpen ? 'Collapse' : 'Expand'} details for ${n.people[0]?.name || 'person'}`}
+                        aria-label={`${isOpen ? 'Collapse' : 'Expand'} details for ${getPersonName(n.people[0], language) || 'person'}`}
                         aria-expanded={isOpen}
                         onClick={event => {
                           event.stopPropagation();
@@ -71,8 +79,8 @@ export default function TableView({ nodes, generations }) {
                       </button>
                     </span>
                   </td>
-                  <td className="tv-partner">{n.people[1]?.name || '—'}</td>
-                  <td><span className={`tv-gender tv-${n.gender}`}>{n.gender === 'male' ? 'M' : n.gender === 'female' ? 'F' : '—'}</span></td>
+                  <td className="tv-partner">{getPersonName(n.people[1], language) || '—'}</td>
+                  <td><span className={`tv-gender tv-${n.gender}`}>{language === 'ta' ? genderLabel : n.gender === 'male' ? 'M' : n.gender === 'female' ? 'F' : '—'}</span></td>
                   <td className="tv-center">{children.length || '—'}</td>
                   <td className="tv-desc">{description || '—'}</td>
                 </tr>
@@ -81,21 +89,21 @@ export default function TableView({ nodes, generations }) {
                     <td colSpan={6}>
                       <div className="tv-detail">
                         <div className="tv-detail-header">
-                          <PersonAvatar person={n.people[0]} size="detail" />
+                          <PersonAvatar person={n.people[0]} size="detail" language={language} />
                           <div>
-                            <div className="tv-detail-name">{n.people[0]?.name}</div>
-                            {n.people[1] && <div className="tv-detail-partner">♥ {n.people[1].name}</div>}
+                            <div className="tv-detail-name">{getPersonName(n.people[0], language)}</div>
+                            {n.people[1] && <div className="tv-detail-partner">♥ {getPersonName(n.people[1], language)}</div>}
                           </div>
-                          {gen && <span className="tv-detail-gen" style={{ background: gen.color }}>Generation {formatGen(gen.number, gen.format)}</span>}
+                          {gen && <span className="tv-detail-gen" style={{ background: gen.color }}>{language === 'ta' ? 'தலைமுறை' : 'Generation'} {formatGen(gen.number, gen.format)}</span>}
                         </div>
                         <div className="tv-detail-grid">
                           <div className="tv-detail-item">
-                            <span className="tv-detail-label">Gender</span>
-                            <span className={`tv-detail-value tv-${n.gender}`}>{n.gender === 'male' ? '♂ Male' : n.gender === 'female' ? '♀ Female' : 'Not set'}</span>
+                            <span className="tv-detail-label">{language === 'ta' ? 'பாலினம்' : 'Gender'}</span>
+                            <span className={`tv-detail-value tv-${n.gender}`}>{genderDetail}</span>
                           </div>
                           <div className="tv-detail-item">
                             <span className="tv-detail-label">Parent</span>
-                            <span className="tv-detail-value">{parent ? parent.people[0]?.name : '— (Root)'}</span>
+                            <span className="tv-detail-value">{parent ? getPersonName(parent.people[0], language) : '— (Root)'}</span>
                           </div>
                           <div className="tv-detail-item">
                             <span className="tv-detail-label">Type</span>
@@ -118,7 +126,7 @@ export default function TableView({ nodes, generations }) {
                             <div className="tv-detail-child-list">
                               {children.map(c => (
                                 <span key={c.id} className="tv-detail-child-tag" onClick={() => setExpandedId(c.id)}>
-                                  {c.people[0]?.name}{c.people[1] ? ` & ${c.people[1].name}` : ''}
+                                  {getPersonName(c.people[0], language)}{c.people[1] ? ` & ${getPersonName(c.people[1], language)}` : ''}
                                 </span>
                               ))}
                             </div>

@@ -1,22 +1,30 @@
 import { useRef, useState } from 'react';
 import { CameraIcon } from './Icons.jsx';
+import { getPersonName } from '../personName.js';
+import { prepareImage } from '../imageProcessing.js';
 
-export default function Person({ nodeId, index, person, photoLabel, locked = false, onChange, onGenderDetect }) {
+export default function Person({ nodeId, index, person, photoLabel, language = 'en', locked = false, onChange, onGenderDetect }) {
   const fileRef = useRef(null);
   const nameRef = useRef(null);
   const [editing, setEditing] = useState(false);
+  const [imageError, setImageError] = useState('');
+  const displayName = getPersonName(person, language);
 
   const pickPhoto = () => {
     if (!locked) fileRef.current?.click();
   };
 
-  const onFile = (e) => {
+  const onFile = async (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => onChange?.({ ...person, img: reader.result });
-    reader.readAsDataURL(file);
     e.target.value = '';
+    if (!file) return;
+    setImageError('');
+    try {
+      const img = await prepareImage(file, { maxDimension: 600, maxBytes: 500_000, quality: 0.78 });
+      onChange?.({ ...person, img });
+    } catch (error) {
+      setImageError(error instanceof Error ? error.message : 'Could not prepare the selected image.');
+    }
   };
 
   const startEdit = (e) => {
@@ -45,7 +53,7 @@ export default function Person({ nodeId, index, person, photoLabel, locked = fal
       raw = raw.replace(/\s*\((m|f)\)\s*$/i, '').trim() || 'Unknown';
     }
     e.currentTarget.innerText = raw;
-    onChange?.({ ...person, name: raw });
+    onChange?.({ ...person, [language === 'ta' ? 'nameTa' : 'name']: raw });
     if (gender) onGenderDetect?.(gender);
   };
 
@@ -74,7 +82,7 @@ export default function Person({ nodeId, index, person, photoLabel, locked = fal
           }
         }}
       >
-        {person.name}
+        {displayName}
       </div>
       <input
         ref={fileRef}
@@ -84,6 +92,7 @@ export default function Person({ nodeId, index, person, photoLabel, locked = fal
         hidden
         onChange={onFile}
       />
+      {imageError && <span className="person-image-error" role="alert">{imageError}</span>}
     </div>
   );
 }

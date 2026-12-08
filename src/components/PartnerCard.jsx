@@ -4,9 +4,10 @@ import GenderBadge from './GenderBadge.jsx';
 import { HeartIcon } from './Icons.jsx';
 import DescDisplay from './DescDisplay.jsx';
 import { formatBirthOrder } from '../birthOrder.js';
+import { getPersonName } from '../personName.js';
 
-export default function PartnerCard({ node, style, onUpdatePerson, onUpdateGender, onDelete, onAddChild, onToggleBranch, onDragStart, onContextMenu, onFocusNode }) {
-  const names = node.people.map((p) => p.name).join(' and ');
+export default function PartnerCard({ node, style, language, onUpdatePerson, onUpdateGender, onDelete, onAddChild, onToggleBranch, onDragStart, onContextMenu, onFocusNode }) {
+  const names = node.people.map(person => getPersonName(person, language)).join(' and ');
   const expanded = !node.collapsed;
 
   const classes = ['unit', 'partner-node'];
@@ -24,7 +25,7 @@ export default function PartnerCard({ node, style, onUpdatePerson, onUpdateGende
       onContextMenu={(e) => onContextMenu?.(node.id, e)}
       onClick={(e) => { if (!node.isFocused && !e.target.closest('button') && !e.target.closest('.drag-handle') && !e.target.closest('.nm')) onFocusNode?.(node.id); }}
     >
-      <GenderBadge gender={node.gender} />
+      <GenderBadge gender={node.gender} language={language} />
       <div className="card-topbar">
         <div className="drag-handle" onPointerDown={(e) => onDragStart?.(node.id, e)}>
           <span className="dot" /><span className="dot" />
@@ -49,7 +50,8 @@ export default function PartnerCard({ node, style, onUpdatePerson, onUpdateGende
               nodeId={node.id}
               index={i}
               person={p}
-              photoLabel={`${p.name} profile photo placeholder`}
+              photoLabel={`${getPersonName(p, language)} profile photo placeholder`}
+              language={language}
               onChange={(np) => onUpdatePerson?.(node.id, i, np)}
               onGenderDetect={i === 0 ? (g) => onUpdateGender?.(node.id, g) : undefined}
             />
