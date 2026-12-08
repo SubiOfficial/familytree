@@ -1482,24 +1482,24 @@ body.panning * {
 }
 
 .world > .unit {
-  animation: tree-leaf-sway 6s ease-in-out infinite;
+  animation: tree-leaf-sway 12s ease-in-out infinite;
 }
 
 .world > .unit:nth-of-type(3n + 2) {
-  animation-delay: -2.7s;
+  animation-delay: -4s;
 }
 
 .world > .unit:nth-of-type(3n) {
-  animation-delay: -5.3s;
+  animation-delay: -8s;
 }
 
 @keyframes tree-leaf-sway {
   0%, 100% {
-    translate: -3px 0;
+    translate: -12px 0;
   }
 
   50% {
-    translate: 3px -2px;
+    translate: 12px -8px;
   }
 }
 
