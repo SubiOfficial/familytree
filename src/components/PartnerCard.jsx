@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import Person from './Person.jsx';
 import GenderBadge from './GenderBadge.jsx';
 import { HeartIcon } from './Icons.jsx';
@@ -6,9 +6,19 @@ import DescDisplay from './DescDisplay.jsx';
 import { formatBirthOrder } from '../birthOrder.js';
 import { getPersonName } from '../personName.js';
 
-export default function PartnerCard({ node, style, language, onUpdatePerson, onUpdateGender, onDelete, onAddChild, onToggleBranch, onDragStart, onContextMenu, onFocusNode }) {
+export default function PartnerCard({ node, style, language, onUpdatePerson, onUpdateGender, onDelete, onAddChild, onToggleBranch, onDragStart, onContextMenu, onFocusNode, editingNodeId, onEditDone }) {
   const names = node.people.map(person => getPersonName(person, language)).join(' and ');
   const expanded = !node.collapsed;
+  const peopleRef = useRef(null);
+
+  useEffect(() => {
+    if (editingNodeId !== node.id || !peopleRef.current) return;
+    const name = peopleRef.current.querySelector('.nm');
+    if (name) {
+      name.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      onEditDone?.();
+    }
+  }, [editingNodeId, node.id, onEditDone]);
 
   const classes = ['unit', 'partner-node'];
   if (node.isRoot) classes.push('root-node');
@@ -42,7 +52,7 @@ export default function PartnerCard({ node, style, language, onUpdatePerson, onU
           {formatBirthOrder(node.birthOrder)}
         </span>
       )}
-      <div className="people paired">
+      <div className="people paired" ref={peopleRef}>
         {node.people.map((p, i) => (
           <Fragment key={i}>
             {i > 0 && <HeartIcon />}

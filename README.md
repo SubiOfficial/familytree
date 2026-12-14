@@ -48,11 +48,13 @@ src/
 
 ## Interactions
 
-- Click a photo circle to pick an image.
+- Click an empty photo circle to choose an image, then crop, rotate, and save it. Click an existing photo to change or remove it; the same controls work in the focused family view.
 - Double-click a name to edit it; Enter or click away to save.
 - Right-click a node and choose **Add Tamil Name** or **Edit Tamil Name** to save exact Tamil spellings for each person on that node. Choose Tamil in the header to view those names in Canvas and Table View; the language selection and Tamil names persist across refreshes.
+- Right-click the Generation 5 Karuppa Samy & Rama Lakshami node (ID 25) and choose **View Family** to open the focused page. It displays the supplied Krishnan/Karuppayammal hierarchy, with Gnaniyar & Backiyam stored as a separate top-level `additionalCouples` entry to the root couple's right. The visible family tree is centered in the viewport; both couple cards and their lower nodes meet one shared, edge-measured connector branch. The **Ramalakshmi Family** banner includes the shared **Family Deity** picker, including **பத்திரகாளி அம்மன்** only in this page, and the **← Back to Tree** button; returning from the deity gallery returns to this family view. Names, photos, partners, children, branch state, and card positions save with the focused family data separately from the full tree.
 - With Tamil selected, node generation badges and gender labels use Tamil in Canvas and Table View.
 - + Child increases the child count; Collapse/Expand toggles the branch label.
+- Drag the empty dotted board in Family View to pan the focused family freely in any direction; drag a node by its handle to reposition it without board-edge limits.
 - + Partner turns a single card into a partner card.
 - Set as Root Node moves the root highlight to that card.
 - Use the header switch to change between light and dark mode; the choice is saved in this browser.

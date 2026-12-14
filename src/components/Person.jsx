@@ -1,17 +1,44 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CameraIcon } from './Icons.jsx';
 import { getPersonName } from '../personName.js';
-import { prepareImage } from '../imageProcessing.js';
+import ImageCropDialog from './ImageCropDialog.jsx';
 
 export default function Person({ nodeId, index, person, photoLabel, language = 'en', locked = false, onChange, onGenderDetect }) {
   const fileRef = useRef(null);
   const nameRef = useRef(null);
+  const photoWrapRef = useRef(null);
   const [editing, setEditing] = useState(false);
   const [imageError, setImageError] = useState('');
+  const [photoMenuOpen, setPhotoMenuOpen] = useState(false);
+  const [cropFile, setCropFile] = useState(null);
   const displayName = getPersonName(person, language);
 
-  const pickPhoto = () => {
+  useEffect(() => {
+    if (!photoMenuOpen) return undefined;
+    const closeOnOutsideClick = event => {
+      if (!photoWrapRef.current?.contains(event.target)) setPhotoMenuOpen(false);
+    };
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') setPhotoMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [photoMenuOpen]);
+
+  const pickPhoto = (event) => {
+    event?.stopPropagation();
     if (!locked) fileRef.current?.click();
+  };
+
+  const togglePhotoMenu = event => {
+    event.stopPropagation();
+    if (locked) return;
+    if (person.img) setPhotoMenuOpen(open => !open);
+    else pickPhoto(event);
   };
 
   const onFile = async (e) => {
@@ -19,12 +46,24 @@ export default function Person({ nodeId, index, person, photoLabel, language = '
     e.target.value = '';
     if (!file) return;
     setImageError('');
-    try {
-      const img = await prepareImage(file, { maxDimension: 600, maxBytes: 500_000, quality: 0.78 });
-      onChange?.({ ...person, img });
-    } catch (error) {
-      setImageError(error instanceof Error ? error.message : 'Could not prepare the selected image.');
+    setPhotoMenuOpen(false);
+    if (!file.type.startsWith('image/')) {
+      setImageError('Choose an image file.');
+      return;
     }
+    setCropFile(file);
+  };
+
+  const saveCroppedImage = image => {
+    onChange?.({ ...person, img: image });
+    setCropFile(null);
+  };
+
+  const removePhoto = event => {
+    event.stopPropagation();
+    onChange?.({ ...person, img: '' });
+    setPhotoMenuOpen(false);
+    setImageError('');
   };
 
   const startEdit = (e) => {
@@ -59,13 +98,31 @@ export default function Person({ nodeId, index, person, photoLabel, language = '
 
   return (
     <div className="person">
-      <div
-        className="photo"
-        aria-label={photoLabel}
-        style={person.img ? { backgroundImage: `url(${person.img})` } : undefined}
-        onClick={pickPhoto}
-      >
-        {person.img ? null : <CameraIcon />}
+      <div className="person-photo-wrap" ref={photoWrapRef}>
+        <div
+          className="photo"
+          role="button"
+          tabIndex={locked ? -1 : 0}
+          aria-label={person.img ? `${photoLabel}; photo options` : photoLabel}
+          aria-haspopup={person.img ? 'menu' : undefined}
+          aria-expanded={person.img ? photoMenuOpen : undefined}
+          style={person.img ? { backgroundImage: `url(${person.img})` } : undefined}
+          onClick={togglePhotoMenu}
+          onKeyDown={event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              togglePhotoMenu(event);
+            }
+          }}
+        >
+          {person.img ? null : <CameraIcon />}
+        </div>
+        {photoMenuOpen && person.img && (
+          <div className="person-photo-menu" role="menu" onClick={event => event.stopPropagation()}>
+            <button type="button" role="menuitem" onClick={event => pickPhoto(event)}>Change photo</button>
+            <button type="button" role="menuitem" onClick={removePhoto}>Remove photo</button>
+          </div>
+        )}
       </div>
       <div
         ref={nameRef}
@@ -93,6 +150,13 @@ export default function Person({ nodeId, index, person, photoLabel, language = '
         onChange={onFile}
       />
       {imageError && <span className="person-image-error" role="alert">{imageError}</span>}
+      {cropFile && (
+        <ImageCropDialog
+          file={cropFile}
+          onCancel={() => setCropFile(null)}
+          onSave={saveCroppedImage}
+        />
+      )}
     </div>
   );
 }

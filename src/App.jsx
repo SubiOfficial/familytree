@@ -9,7 +9,13 @@ import Header from './components/Header.jsx';
 import TableView from './components/TableView.jsx';
 import DeleteConfirmDialog from './components/DeleteConfirmDialog.jsx';
 import FamilyDeityGallery from './components/FamilyDeityGallery.jsx';
+import FamilyView from './components/FamilyView.jsx';
 import { initialNodes } from './data.js';
+import {
+  isValidRamalakshmiFamily,
+  normalizeRamalakshmiFamily,
+  ramalakshmiFamily,
+} from './ramalakshmiFamily.js';
 import { getDescendantIds, reorderSiblingNodesByBirthOrder } from './treeLayout.js';
 import { getPersonName } from './personName.js';
 
@@ -53,11 +59,22 @@ function loadTheme() {
   }
 }
 
-async function saveToServer(nodes, generations) {
+function loadRamalakshmiFamily() {
+  try {
+    const saved = localStorage.getItem('familytree-ramalakshmi-family');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (isValidRamalakshmiFamily(parsed)) return normalizeRamalakshmiFamily(parsed);
+    }
+  } catch {}
+  return JSON.parse(JSON.stringify(ramalakshmiFamily));
+}
+
+async function saveToServer(nodes, generations, ramalakshmiFamilyData) {
   const response = await fetch('/api/nodes', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ nodes, generations }),
+    body: JSON.stringify({ nodes, generations, ramalakshmiFamily: ramalakshmiFamilyData }),
   });
   if (!response.ok) {
     const result = await response.json().catch(() => null);
@@ -68,6 +85,7 @@ async function saveToServer(nodes, generations) {
 const CARD_W = 240;
 const CARD_H = 220;
 const MAX_HISTORY_STEPS = 100;
+const VIEW_FAMILY_NODE_ID = 25;
 
 function resolveOverlaps(nodes, movedId) {
   const moved = nodes.find(n => n.id === movedId);
@@ -94,6 +112,7 @@ function resolveOverlaps(nodes, movedId) {
 export default function App() {
   const [nodes, setNodes] = useState(loadNodes);
   const [generations, setGenerations] = useState(loadGenerations);
+  const [ramalakshmiFamilyData, setRamalakshmiFamilyData] = useState(loadRamalakshmiFamily);
   const [genDialogNodeId, setGenDialogNodeId] = useState(null);
   const [viewMode, setViewMode] = useState('canvas');
   const [familyDeityPage, setFamilyDeityPage] = useState('');
@@ -188,6 +207,13 @@ export default function App() {
           setNodes(data);
           try { localStorage.setItem('familytree-nodes', JSON.stringify(data)); } catch {}
         }
+        if (isValidRamalakshmiFamily(data?.ramalakshmiFamily)) {
+          const normalizedFamily = normalizeRamalakshmiFamily(data.ramalakshmiFamily);
+          setRamalakshmiFamilyData(normalizedFamily);
+          try {
+            localStorage.setItem('familytree-ramalakshmi-family', JSON.stringify(normalizedFamily));
+          } catch {}
+        }
         readyToSave.current = true;
         setHasLoadedNodeData(true);
       })
@@ -203,6 +229,7 @@ export default function App() {
   const canvasRef = useRef(null);
   const hasAutoCenteredRef = useRef(false);
   const [ctxMenu, setCtxMenu] = useState(null);
+  const [familyViewNodeId, setFamilyViewNodeId] = useState(null);
   const [pendingDeleteId, setPendingDeleteId] = useState(null);
   const [editingNodeId, setEditingNodeId] = useState(null);
   const [focusedNodeId, setFocusedNodeId] = useState(null);
@@ -262,9 +289,10 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem('familytree-nodes', JSON.stringify(nodes)); } catch {}
     try { localStorage.setItem('familytree-generations', JSON.stringify(generations)); } catch {}
+    try { localStorage.setItem('familytree-ramalakshmi-family', JSON.stringify(ramalakshmiFamilyData)); } catch {}
     if (!readyToSave.current) return;
     const timeout = setTimeout(() => {
-      saveToServer(nodes, generations)
+      saveToServer(nodes, generations, ramalakshmiFamilyData)
         .then(() => setStorageError(''))
         .catch(error => {
           console.error('Failed to save family-tree data:', error);
@@ -272,7 +300,7 @@ export default function App() {
         });
     }, 300);
     return () => clearTimeout(timeout);
-  }, [nodes, generations]);
+  }, [nodes, generations, ramalakshmiFamilyData]);
 
   const update = (id, fn) => {
     if (!nodes.some(node => node.id === id)) return;
@@ -325,6 +353,19 @@ export default function App() {
     e.preventDefault();
     e.stopPropagation();
     setCtxMenu({ id, x: e.clientX, y: e.clientY });
+  };
+
+  const handleViewFamily = id => {
+    if (nodes.some(node => node.id === id)) setFamilyViewNodeId(id);
+  };
+
+  const handleSaveFamilyGeneration = (generation, isNew) => {
+    recordHistory();
+    setGenerations(current => (
+      isNew
+        ? [...current, generation]
+        : current.map(item => item.id === generation.id ? generation : item)
+    ));
   };
 
   const handleZoomChange = (nextZoom) => {
@@ -586,6 +627,9 @@ export default function App() {
   }
 
   const ctxNode = ctxMenu ? nodes.find(n => n.id === ctxMenu.id) : null;
+  const familyViewNode = familyViewNodeId === null
+    ? null
+    : nodes.find(node => node.id === familyViewNodeId) || null;
 
   const treeName = getPersonName(nodes.find(n => n.isRoot)?.people[0], language) || 'Family Tree';
   let nearestOffscreenIndicator = null;
@@ -650,13 +694,26 @@ export default function App() {
         onLocatorChange={setLocatorEnabled}
         language={language}
         onLanguageChange={setLanguage}
-        showZoomControl={viewMode === 'canvas' && !familyDeityPage}
+        showZoomControl={viewMode === 'canvas' && !familyDeityPage && !familyViewNode}
         zoomPercent={zoomPercent}
         onZoomChange={handleZoomChange}
         itemCount={viewMode === 'table' ? tableNodes.length : visibleNodes.length}
       />
       {familyDeityPage ? (
-        <FamilyDeityGallery deity={familyDeityPage} onBack={() => setFamilyDeityPage('')} />
+        <FamilyDeityGallery
+          deity={familyDeityPage}
+          onBack={() => setFamilyDeityPage('')}
+        />
+      ) : familyViewNode ? (
+        <FamilyView
+          familyData={ramalakshmiFamilyData}
+          onFamilyDataChange={setRamalakshmiFamilyData}
+          onDeitySelect={setFamilyDeityPage}
+          language={language}
+          generations={generations}
+          onSaveGeneration={handleSaveFamilyGeneration}
+          onBack={() => setFamilyViewNodeId(null)}
+        />
       ) : viewMode === 'table' ? (
         <TableView nodes={tableNodes} generations={generations} language={language} />
       ) : <main
@@ -771,6 +828,8 @@ export default function App() {
           onSetGroup={(id, group) => update(id, n => ({ ...n, group }))}
           onSetGeneration={(id) => setGenDialogNodeId(id)}
           onSetBirthOrder={handleSetBirthOrder}
+          showViewFamily={ctxNode.id === VIEW_FAMILY_NODE_ID}
+          onViewFamily={handleViewFamily}
         />
       )}
       {genDialogNodeId && (() => {

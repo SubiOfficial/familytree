@@ -3,11 +3,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { isValidFamilyDeityLocation } from './src/familyDeityLocation.js';
+import { isValidRamalakshmiFamily } from './src/ramalakshmiFamily.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_PATH = path.join(__dirname, 'data', 'db.json');
 const PORT = process.env.PORT || 3000;
-const FAMILY_DEITIES = new Set(['கொன்றையாண்டி அய்யனார்', 'கருப்பஞானியர்']);
+const FAMILY_DEITIES = new Set(['கொன்றையாண்டி அய்யனார்', 'கருப்பஞானியர்', 'பத்திரகாளி அம்மன்']);
 const MAX_DATA_URL_LENGTH = 3_600_000;
 
 function isValidFamilyDeityImage(image) {
@@ -130,9 +131,13 @@ app.delete('/api/family-deities', (req, res) => {
 app.get('/api/nodes', (req, res) => {
   const db = readDb();
   if (db && Array.isArray(db.nodes)) {
-    res.json({ nodes: db.nodes, generations: db.generations || [] });
+    res.json({
+      nodes: db.nodes,
+      generations: db.generations || [],
+      ramalakshmiFamily: db.ramalakshmiFamily || null,
+    });
   } else {
-    res.status(404).json({ nodes: [], generations: [] });
+    res.status(404).json({ nodes: [], generations: [], ramalakshmiFamily: null });
   }
 });
 
@@ -141,6 +146,12 @@ app.post('/api/nodes', (req, res) => {
     const payload = req.body;
     const nodes = payload.nodes || (Array.isArray(payload) ? payload : []);
     const generations = payload.generations || [];
+    if (
+      payload.ramalakshmiFamily !== undefined
+      && !isValidRamalakshmiFamily(payload.ramalakshmiFamily)
+    ) {
+      return res.status(400).json({ error: 'Invalid Ramalakshmi family data.' });
+    }
     const sorted = [...nodes].sort((a, b) => {
       if (a.isRoot && !b.isRoot) return -1;
       if (!a.isRoot && b.isRoot) return 1;
@@ -150,6 +161,9 @@ app.post('/api/nodes', (req, res) => {
     const db = readDb() || { tree: { name: 'Family Tree', createdAt: new Date().toISOString().slice(0, 10) } };
     db.nodes = sorted;
     db.generations = generations;
+    if (payload.ramalakshmiFamily !== undefined) {
+      db.ramalakshmiFamily = payload.ramalakshmiFamily;
+    }
     db.tree.updatedAt = new Date().toISOString().slice(0, 10);
     writeDb(db);
     res.json({ ok: true });

@@ -12,7 +12,7 @@ const COLORS = [
   { label: 'Teal', value: '#ccfbf1' },
 ];
 
-export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onEdit, onSetTamilNames, onSetColor, onSetDescription, onSetGroup, onSetGeneration, onSetBirthOrder }) {
+export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onEdit, onSetTamilNames, onSetColor, onSetDescription, onSetGroup, onSetGeneration, onSetBirthOrder, showViewFamily = false, onViewFamily }) {
   const [sub, setSub] = useState(null);
   const existing = typeof node.description === 'object' && node.description ? node.description : { en: node.description || '', ta: '' };
   const [descEn, setDescEn] = useState(existing.en);
@@ -100,6 +100,11 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
       <div ref={menuRef} className="ctx-menu" style={{ left: menuPosition.x, top: menuPosition.y }} onMouseDown={(e) => e.stopPropagation()}>
         {sub === null && (
           <>
+            {showViewFamily && (
+              <button className="ctx-item" onClick={() => { onViewFamily(node.id); onClose(); }}>
+                View Family
+              </button>
+            )}
             <button className="ctx-item" onClick={() => { onEdit(node.id); onClose(); }}>Edit Name</button>
             <button className="ctx-item" onClick={() => setSub('tamil-names')}>
               {hasTamilNames ? 'Edit' : 'Add'} {tamilNamesLabel}

@@ -6,11 +6,12 @@ export default function DeleteConfirmDialog({
   title = 'Confirm deletion',
   description = "This also deletes this node's descendants.",
   confirmLabel = 'Delete',
+  requireTypedConfirmation = true,
   isSubmitting = false,
   error = '',
 }) {
   const [confirmation, setConfirmation] = useState('');
-  const canDelete = confirmation === 'delete';
+  const canDelete = !requireTypedConfirmation || confirmation === 'delete';
 
   useEffect(() => {
     const closeOnEscape = (event) => {
@@ -54,22 +55,25 @@ export default function DeleteConfirmDialog({
           </div>
         </div>
         <form onSubmit={handleSubmit}>
-          <label className="delete-confirm-label" htmlFor="delete-confirm-input">
-            Confirmation
-          </label>
-          <input
-            id="delete-confirm-input"
-            className="delete-confirm-input"
-            type="text"
-            value={confirmation}
-            onChange={(event) => setConfirmation(event.target.value)}
-            disabled={isSubmitting}
-            placeholder="delete"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck="false"
-            autoFocus
-          />
+          {requireTypedConfirmation && (
+            <>
+              <label className="delete-confirm-label" htmlFor="delete-confirm-input">
+                Confirmation
+              </label>
+              <input
+                id="delete-confirm-input"
+                className="delete-confirm-input"
+                type="text"
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                disabled={isSubmitting}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck="false"
+                autoFocus
+              />
+            </>
+          )}
           {error && <p className="delete-confirm-error" role="alert">{error}</p>}
           <div className="delete-confirm-actions">
             <button type="button" className="delete-confirm-cancel" onClick={onClose} disabled={isSubmitting}>Cancel</button>

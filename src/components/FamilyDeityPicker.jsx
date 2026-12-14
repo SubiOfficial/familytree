@@ -2,19 +2,28 @@ import { useEffect, useRef, useState } from 'react';
 
 const DEITIES = ['கொன்றையாண்டி அய்யனார்', 'கருப்பஞானியர்'];
 
-function loadSelectedDeity() {
+function loadSelectedDeity(deities) {
   try {
     const saved = localStorage.getItem('familytree-selected-deity');
-    return DEITIES.includes(saved) ? saved : '';
+    return deities.includes(saved) ? saved : '';
   } catch {
     return '';
   }
 }
 
-export default function FamilyDeityPicker({ onSelect }) {
-  const [selectedDeity, setSelectedDeity] = useState(loadSelectedDeity);
+export default function FamilyDeityPicker({ onSelect, extraDeities = [] }) {
+  const deityOptions = [...DEITIES, ...extraDeities];
+  const [selectedDeity, setSelectedDeity] = useState(() => loadSelectedDeity(deityOptions));
   const [showMenu, setShowMenu] = useState(false);
   const pickerRef = useRef(null);
+
+  useEffect(() => {
+    const syncSelectedDeity = (event) => {
+      setSelectedDeity(deityOptions.includes(event.detail) ? event.detail : '');
+    };
+    window.addEventListener('familytree-deity-selected', syncSelectedDeity);
+    return () => window.removeEventListener('familytree-deity-selected', syncSelectedDeity);
+  }, [deityOptions.join('|')]);
 
   useEffect(() => {
     if (!showMenu) return undefined;
@@ -38,6 +47,7 @@ export default function FamilyDeityPicker({ onSelect }) {
     try {
       localStorage.setItem('familytree-selected-deity', deity);
     } catch {}
+    window.dispatchEvent(new CustomEvent('familytree-deity-selected', { detail: deity }));
     onSelect(deity);
   };
 
@@ -55,7 +65,7 @@ export default function FamilyDeityPicker({ onSelect }) {
       </button>
       {showMenu && (
         <div className="header-dropdown family-deity-menu" role="menu">
-          {DEITIES.map(deity => (
+          {deityOptions.map(deity => (
             <button
               type="button"
               key={deity}

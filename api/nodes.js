@@ -1,11 +1,13 @@
 import { get, put } from '@vercel/blob';
 import { initialNodes } from '../src/data.js';
+import { isValidRamalakshmiFamily, ramalakshmiFamily } from '../src/ramalakshmiFamily.js';
 
 const BLOB_PATH = 'familytree/db.json';
 const initialDb = {
   tree: { name: 'Family Tree', createdAt: new Date().toISOString().slice(0, 10) },
   nodes: initialNodes,
   generations: [],
+  ramalakshmiFamily,
 };
 
 async function readDb() {
@@ -45,6 +47,9 @@ export default async function handler(req, res) {
       return res.status(200).json({
         nodes: Array.isArray(db.nodes) ? db.nodes : [],
         generations: Array.isArray(db.generations) ? db.generations : [],
+        ramalakshmiFamily: isValidRamalakshmiFamily(db.ramalakshmiFamily)
+          ? db.ramalakshmiFamily
+          : null,
       });
     }
 
@@ -52,6 +57,12 @@ export default async function handler(req, res) {
     const nodes = payload?.nodes || (Array.isArray(payload) ? payload : null);
     if (!Array.isArray(nodes)) {
       return res.status(400).json({ error: 'Expected a nodes array' });
+    }
+    if (
+      payload?.ramalakshmiFamily !== undefined
+      && !isValidRamalakshmiFamily(payload.ramalakshmiFamily)
+    ) {
+      return res.status(400).json({ error: 'Invalid Ramalakshmi family data.' });
     }
 
     const generations = Array.isArray(payload?.generations) ? payload.generations : [];
@@ -64,6 +75,9 @@ export default async function handler(req, res) {
 
     db.nodes = sorted;
     db.generations = generations;
+    if (payload?.ramalakshmiFamily !== undefined) {
+      db.ramalakshmiFamily = payload.ramalakshmiFamily;
+    }
     db.tree = db.tree || { name: 'Family Tree', createdAt: new Date().toISOString().slice(0, 10) };
     db.tree.updatedAt = new Date().toISOString().slice(0, 10);
     await writeDb(db);

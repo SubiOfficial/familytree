@@ -2,7 +2,7 @@ import { get, put } from '@vercel/blob';
 import { isValidFamilyDeityLocation } from '../src/familyDeityLocation.js';
 
 const BLOB_PATH = 'familytree/family-deities.json';
-const DEITIES = new Set(['கொன்றையாண்டி அய்யனார்', 'கருப்பஞானியர்']);
+const DEITIES = new Set(['கொன்றையாண்டி அய்யனார்', 'கருப்பஞானியர்', 'பத்திரகாளி அம்மன்']);
 const MAX_DATA_URL_LENGTH = 3_600_000;
 
 async function readImagesByDeity() {
