@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { translate, useLanguage } from '../language.jsx';
+import { prepareImage } from '../imageProcessing.js';
 
 const VIEW_SIZE = 280;
 const OUTPUT_SIZE = 600;
@@ -135,7 +136,11 @@ export default function ImageCropDialog({ file, onCancel, onSave }) {
       if (blob.size > MAX_IMAGE_BYTES) {
         throw new Error('The cropped image is too large to save.');
       }
-      onSave(await blobToDataUrl(blob));
+      const [original, cropped] = await Promise.all([
+        prepareImage(file, { maxDimension: 2400, maxBytes: 2_000_000, quality: 0.9 }),
+        blobToDataUrl(blob),
+      ]);
+      onSave({ original, cropped });
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Could not save the cropped image.');
       setSaving(false);

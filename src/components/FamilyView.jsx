@@ -5,6 +5,7 @@ import ContextMenu from './ContextMenu.jsx';
 import GenerationDialog from './GenerationDialog.jsx';
 import DeleteConfirmDialog from './DeleteConfirmDialog.jsx';
 import FamilyDeityPicker from './FamilyDeityPicker.jsx';
+import PersonImages from './PersonImages.jsx';
 import {
   createRamalakshmiPerson,
   removeRamalakshmiEntity,
@@ -119,6 +120,7 @@ export default function FamilyView({
   const [deleteTargetId, setDeleteTargetId] = useState(null);
   const [generationTargetId, setGenerationTargetId] = useState(null);
   const [contextMenu, setContextMenu] = useState(null);
+  const [personImagesNodeId, setPersonImagesNodeId] = useState(null);
   const [dragPreview, setDragPreview] = useState(null);
   const [boardPan, setBoardPan] = useState({ x: 0, y: 0 });
   const [connectorPaths, setConnectorPaths] = useState([]);
@@ -624,6 +626,18 @@ export default function FamilyView({
   };
 
   const contextTarget = currentContextCard || null;
+  const personImagesCard = personImagesNodeId ? cardById.get(personImagesNodeId) : null;
+
+  if (personImagesCard) {
+    return (
+      <PersonImages
+        node={personImagesCard}
+        language={language}
+        onBack={() => setPersonImagesNodeId(null)}
+        onUpdatePerson={(index, person) => handleUpdatePerson(personImagesNodeId, index, person)}
+      />
+    );
+  }
 
   return (
     <section className="family-view" aria-label={text('Ramalakshmi Family')}>
@@ -683,6 +697,7 @@ export default function FamilyView({
           ))}
           onSetGeneration={setGenerationTargetId}
           onSetBirthOrder={handleSetBirthOrder}
+          onOpenPersonImages={setPersonImagesNodeId}
         />
       )}
       {deleteTargetId && (

@@ -9,6 +9,7 @@ import Header from './components/Header.jsx';
 import TableView from './components/TableView.jsx';
 import DeleteConfirmDialog from './components/DeleteConfirmDialog.jsx';
 import FamilyDeityGallery from './components/FamilyDeityGallery.jsx';
+import PersonImages from './components/PersonImages.jsx';
 import FamilyView from './components/FamilyView.jsx';
 import { initialNodes } from './data.js';
 import {
@@ -117,6 +118,7 @@ export default function App() {
   const [genDialogNodeId, setGenDialogNodeId] = useState(null);
   const [viewMode, setViewMode] = useState('canvas');
   const [familyDeityPage, setFamilyDeityPage] = useState('');
+  const [personImagesNodeId, setPersonImagesNodeId] = useState(null);
   const [theme, setTheme] = useState(loadTheme);
   const [zoomPercent, setZoomPercent] = useState(100);
   const [familyViewZoomPercent, setFamilyViewZoomPercent] = useState(100);
@@ -763,6 +765,16 @@ export default function App() {
           deity={familyDeityPage}
           onBack={() => setFamilyDeityPage('')}
         />
+      ) : personImagesNodeId !== null && nodes.some(node => node.id === personImagesNodeId) ? (
+        <PersonImages
+          node={nodes.find(node => node.id === personImagesNodeId)}
+          language={language}
+          onBack={() => setPersonImagesNodeId(null)}
+          onUpdatePerson={(index, person) => update(personImagesNodeId, node => ({
+            ...node,
+            people: node.people.map((item, personIndex) => personIndex === index ? person : item),
+          }))}
+        />
       ) : familyViewNode ? (
         <FamilyView
           familyData={ramalakshmiFamilyData}
@@ -772,6 +784,7 @@ export default function App() {
           generations={generations}
           onSaveGeneration={handleSaveFamilyGeneration}
           onBack={() => setFamilyViewNodeId(null)}
+          zoomPercent={familyViewZoomPercent}
         />
       ) : viewMode === 'table' ? (
         <TableView nodes={tableNodes} generations={generations} language={language} />
@@ -890,6 +903,7 @@ export default function App() {
           onSetBirthOrder={handleSetBirthOrder}
           showViewFamily={ctxNode.id === VIEW_FAMILY_NODE_ID}
           onViewFamily={handleViewFamily}
+          onOpenPersonImages={setPersonImagesNodeId}
         />
       )}
       {genDialogNodeId && (() => {

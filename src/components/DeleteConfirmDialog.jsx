@@ -9,6 +9,7 @@ export default function DeleteConfirmDialog({
   confirmLabel = 'Delete',
   confirmationPhrase = 'DELETE',
   requireTypedConfirmation = true,
+  hideConfirmationPrompt = false,
   isSubmitting = false,
   error = '',
 }) {
@@ -16,7 +17,8 @@ export default function DeleteConfirmDialog({
   const text = value => translate(language, value);
   const [confirmation, setConfirmation] = useState('');
   const expectedConfirmation = text(confirmationPhrase);
-  const showConfirmationPrompt = !['DELETE NODE', 'DELETE DESC'].includes(confirmationPhrase);
+  const showConfirmationPrompt = !hideConfirmationPrompt
+    && !['DELETE NODE', 'DELETE DESC'].includes(confirmationPhrase);
   const canDelete = !requireTypedConfirmation
     || confirmation.trim().toLocaleUpperCase() === expectedConfirmation.toLocaleUpperCase();
 

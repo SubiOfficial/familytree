@@ -88,7 +88,12 @@ export default function Header({ treeName, viewMode, onViewChange, onDeitySelect
           person.nameTa,
           getPersonName(person, language),
         ]).filter(Boolean).join(' ');
-        return { id: node.id, label, searchText };
+        return {
+          id: node.id,
+          label,
+          searchText,
+          image: node.people.find(person => person.img)?.img || '',
+        };
       }).filter(item => item.searchText.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase()))
       .slice(0, 8)
     : [];
@@ -169,11 +174,18 @@ export default function Header({ treeName, viewMode, onViewChange, onDeitySelect
                         className="search-result-option"
                         onClick={() => selectSearchResult(item)}
                       >
-                        {item.label.split(/(&)/g).map((part, partIndex) => (
-                          part === '&'
-                            ? <span key={partIndex}> {part} </span>
-                            : <span key={partIndex}>{highlightMatch(part, searchQuery.trim())}</span>
-                        ))}
+                        {item.image
+                          ? <img className="search-result-avatar" src={item.image} alt="" />
+                          : <span className="search-result-avatar search-result-avatar-fallback" aria-hidden="true">
+                              {item.label.trim().charAt(0).toLocaleUpperCase()}
+                            </span>}
+                        <span className="search-result-label">
+                          {item.label.split(/(&)/g).map((part, partIndex) => (
+                            part === '&'
+                              ? <span key={partIndex}> {part} </span>
+                              : <span key={partIndex}>{highlightMatch(part, searchQuery.trim())}</span>
+                          ))}
+                        </span>
                       </button>
                       <button
                         type="button"

@@ -111,7 +111,25 @@ export default function Person({ nodeId, index, person, photoLabel, language = '
   };
 
   const saveCroppedImage = image => {
-    onChange?.({ ...person, img: image });
+    const savedImage = {
+      id: typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      original: image.original,
+      cropped: image.cropped,
+      createdAt: new Date().toISOString(),
+    };
+    const previousImages = Array.isArray(person.images) && person.images.length
+      ? person.images
+      : person.img
+        ? [{ id: 'legacy', original: person.img, cropped: person.img }]
+        : [];
+    onChange?.({
+      ...person,
+      img: savedImage.cropped,
+      activeImageId: savedImage.id,
+      images: [...previousImages, savedImage],
+    });
     setCropFile(null);
   };
 
@@ -122,7 +140,7 @@ export default function Person({ nodeId, index, person, photoLabel, language = '
   };
 
   const confirmPhotoRemoval = () => {
-    onChange?.({ ...person, img: '' });
+    onChange?.({ ...person, img: '', activeImageId: '' });
     setPendingPhotoRemoval(false);
     setImageError('');
   };
@@ -137,6 +155,9 @@ export default function Person({ nodeId, index, person, photoLabel, language = '
     setViewPhotoOpen(true);
     setPhotoMenuOpen(false);
   };
+  const viewerPhoto = person.images?.find(image => image.id === person.activeImageId)?.original
+    || person.images?.[person.images.length - 1]?.original
+    || person.img;
 
   const photoFitScale = photoNaturalSize
     ? Math.min(
@@ -254,7 +275,7 @@ export default function Person({ nodeId, index, person, photoLabel, language = '
           </div>
         )}
       </div>
-      {viewPhotoOpen && person.img && createPortal(
+      {viewPhotoOpen && viewerPhoto && createPortal(
         <div
           className="family-deity-image-viewer profile-photo-viewer"
           role="dialog"
@@ -283,7 +304,7 @@ export default function Person({ nodeId, index, person, photoLabel, language = '
                 <span className="profile-photo-status" role="alert">{text('This photo could not be loaded.')}</span>
               ) : (
                 <img
-                  src={person.img}
+                  src={viewerPhoto}
                   alt={displayName ? `${displayName} ${text('profile photo')}` : text('Profile photo')}
                   draggable="false"
                   style={{

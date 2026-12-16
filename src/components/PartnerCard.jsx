@@ -46,7 +46,11 @@ export default function PartnerCard({ node, style, language, onUpdatePerson, onU
       data-id={node.id}
       style={style}
       onContextMenu={(e) => onContextMenu?.(node.id, e)}
-      onClick={(e) => { if (!node.isFocused && !e.target.closest('button') && !e.target.closest('.drag-handle') && !e.target.closest('.nm')) onFocusNode?.(node.id); }}
+      onClick={(e) => {
+        if (e.target.closest('button, .drag-handle, .nm, .person-photo-wrap, .card-desc-expanded')) return;
+        if (!node.isFocused) onFocusNode?.(node.id);
+        if (hasDescription) setDescriptionOpen(open => !open);
+      }}
     >
       <GenderBadge gender={node.gender} language={language} />
       <div className="card-topbar">
@@ -88,20 +92,6 @@ export default function PartnerCard({ node, style, language, onUpdatePerson, onU
         </div>
       )}
       <div className="actions">
-        {hasDescription && (
-          <button
-            type="button"
-            className="mini description-toggle"
-            aria-expanded={descriptionOpen}
-            aria-label={text('Description')}
-            onClick={event => {
-              event.stopPropagation();
-              setDescriptionOpen(open => !open);
-            }}
-          >
-            {text('Description')}
-          </button>
-        )}
         <button type="button" className="mini" onClick={() => onAddChild?.(node.id)}>+ {text('Child')} ({node.childCount})</button>
         {node.childCount > 0 && (
           <button type="button" className="mini branch-toggle" aria-expanded={expanded} onClick={() => onToggleBranch?.(node.id)}>

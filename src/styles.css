@@ -12,6 +12,17 @@
   --header-height: 48px;
 }
 
+.person-image-form-panel form textarea {
+  min-height: 76px;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0d0f14;
@@ -377,14 +388,41 @@ body.panning * {
 }
 
 .search-result-option {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: 9px;
   min-width: 0;
   overflow: hidden;
-  padding: 8px 7px;
+  padding: 6px 7px;
   text-align: left;
+  font-size: 12px;
+}
+
+.search-result-avatar {
+  display: block;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: color-mix(in srgb, #38764f 16%, var(--card));
+  object-fit: cover;
+}
+
+.search-result-avatar-fallback {
+  display: grid;
+  place-items: center;
+  color: #38764f;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.search-result-label {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
 }
 
 .search-result-option mark {
@@ -544,6 +582,478 @@ body.panning * {
   align-content: start;
   justify-content: center;
   gap: 14px;
+}
+
+.person-images-page {
+  position: fixed;
+  z-index: 20;
+  inset: var(--header-height) 0 0;
+  overflow: auto;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.person-images-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.person-images-back {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.person-images-title {
+  flex: 1 1 auto;
+  min-width: 100px;
+}
+
+.person-images-title h1 {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 24px);
+}
+
+.person-images-title p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.person-images-size {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.person-images-size input {
+  width: 130px;
+  accent-color: #4f8b68;
+}
+
+.person-images-size output {
+  min-width: 48px;
+  color: var(--ink);
+  text-align: right;
+}
+
+.person-images-content {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+}
+
+.person-images-section {
+  width: 100%;
+}
+
+.person-images-section h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.person-images-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, min(var(--person-image-size), 90vw));
+  justify-content: center;
+  gap: 16px;
+}
+
+.person-image-tile {
+  position: relative;
+  box-sizing: border-box;
+  width: min(var(--person-image-size), 90vw);
+  height: min(var(--person-image-size), 90vw);
+  justify-self: center;
+  padding: 10px 20px 70px;
+  overflow: visible;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 5px 18px rgba(15, 23, 42, .16);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.person-image-tile:hover {
+  transform: translateY(-4px);
+}
+
+.person-image-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: #111;
+  cursor: pointer;
+}
+
+.person-image-tile.active {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .18), 0 0 14px rgba(56, 118, 79, .3);
+}
+
+.person-image-tile.active:hover {
+  box-shadow: 0 9px 24px rgba(15, 23, 42, .2), 0 0 16px rgba(56, 118, 79, .34);
+}
+
+.person-image-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.person-image-add {
+  position: relative;
+  display: grid;
+  width: min(var(--person-image-size), 90vw);
+  height: min(var(--person-image-size), 90vw);
+  place-items: center;
+  justify-self: center;
+  overflow: hidden;
+  padding: 0;
+  border: 1px dashed var(--border);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 5px 18px rgba(15, 23, 42, .12);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, outline-color .18s ease;
+}
+
+.person-image-add:hover,
+.person-image-add:focus {
+  border-color: #38764f;
+  border-style: dashed;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, .18), 0 0 10px rgba(56, 118, 79, .2);
+  transform: translateY(-4px);
+}
+
+.person-image-add:focus-visible {
+  outline: 2px dashed #38764f;
+  outline-offset: 2px;
+}
+
+.person-image-add:active {
+  transform: translateY(-1px);
+}
+
+.person-image-active-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #18794e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.person-image-tile .person-image-active-badge {
+  justify-self: end;
+  align-self: center;
+}
+
+.person-image-caption {
+  position: absolute;
+  bottom: 8px;
+  left: 20px;
+  right: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 20px 34px;
+  gap: 2px 8px;
+  min-width: 0;
+  height: 56px;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.person-image-caption-primary {
+  display: flex;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.person-image-caption-label {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.person-image-caption-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-image-caption-age {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #38764f 10%, var(--card));
+  color: #38764f;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.person-image-caption-description {
+  display: -webkit-box;
+  grid-column: 1;
+  grid-row: 2;
+  overflow: hidden;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: color-mix(in srgb, #fff 92%, var(--bg));
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .04);
+  color: color-mix(in srgb, var(--ink) 76%, var(--muted));
+  font-size: 10px;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.person-image-caption .person-image-active-badge {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.person-image-options {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+}
+
+.person-image-options-trigger {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.person-image-options-menu {
+  position: absolute;
+  top: 36px;
+  right: 0;
+  min-width: 160px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .2);
+}
+
+.person-image-options-menu button {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.person-image-options-menu button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.person-image-options-menu button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.person-image-options-menu button.person-image-remove {
+  color: #b42318;
+}
+
+.person-image-options-menu button.person-image-remove:hover {
+  background: color-mix(in srgb, #b42318 10%, transparent);
+}
+
+.person-image-add {
+  align-content: center;
+  gap: 7px;
+  background: color-mix(in srgb, var(--card) 70%, var(--bg));
+}
+
+.person-image-add span {
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.person-image-add small {
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+}
+
+.person-images-error {
+  color: #b42318;
+}
+
+.person-image-viewer {
+  position: fixed;
+  z-index: 520;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, .9);
+}
+
+.person-image-viewer img {
+  max-width: 92vw;
+  max-height: 92vh;
+  object-fit: contain;
+}
+
+.person-image-viewer button {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.person-image-form-overlay {
+  position: fixed;
+  z-index: 450;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, .58);
+  backdrop-filter: blur(3px);
+}
+
+.person-image-form-panel {
+  display: grid;
+  gap: 14px;
+  width: min(420px, 100%);
+  max-height: min(92dvh, 720px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .28);
+}
+
+.person-image-form-panel h2,
+.person-image-form-panel p {
+  margin: 0;
+}
+
+.person-image-form-panel p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.person-image-select-file,
+.person-image-form-actions button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.person-image-form-preview {
+  display: block;
+  width: min(180px, 60vw);
+  height: min(180px, 60vw);
+  justify-self: center;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.person-image-form-panel form {
+  display: grid;
+  gap: 12px;
+}
+
+.person-image-form-panel form label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.person-image-form-panel form input {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.person-image-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.person-image-form-actions button[type="submit"] {
+  border-color: #38764f;
+  background: #38764f;
+  color: #fff;
+  font-weight: 700;
 }
 
 .family-deity-photo-tile,
@@ -2926,6 +3436,24 @@ body.panning * {
 }
 
 @media (max-width: 640px) {
+  .person-images-page {
+    padding: 12px;
+  }
+
+  .person-images-header {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  .person-images-title {
+    order: 2;
+    flex-basis: calc(100% - 110px);
+  }
+
+  .person-images-size {
+    order: 3;
+  }
+
   :root {
     --header-height: 164px;
   }

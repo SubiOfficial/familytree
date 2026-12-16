@@ -16,7 +16,7 @@ const COLORS = [
   { label: 'Teal', value: '#ccfbf1' },
 ];
 
-export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onEdit, onSetTamilNames, onSetColor, onSetDescription, onSetGroup, onSetGeneration, onSetBirthOrder, showViewFamily = false, onViewFamily }) {
+export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onEdit, onSetTamilNames, onSetColor, onSetDescription, onSetGroup, onSetGeneration, onSetBirthOrder, showViewFamily = false, onViewFamily, onOpenPersonImages }) {
   const language = useLanguage();
   const text = value => translate(language, value);
   const [sub, setSub] = useState(null);
@@ -122,6 +122,11 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
             {showViewFamily && (
               <button className="ctx-item" onClick={() => { onViewFamily(node.id); onClose(); }}>
                 {text('View Family')}
+              </button>
+            )}
+            {onOpenPersonImages && (
+              <button className="ctx-item" onClick={() => { onOpenPersonImages(node.id); onClose(); }}>
+                {text('Person Images')}
               </button>
             )}
             <button className="ctx-item" onClick={() => { onEdit(node.id); onClose(); }}>{text('Edit Name')}</button>
