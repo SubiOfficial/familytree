@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Person from './Person.jsx';
 import GenderBadge from './GenderBadge.jsx';
 import { HeartIcon } from './Icons.jsx';
@@ -12,7 +12,16 @@ export default function PartnerCard({ node, style, language, onUpdatePerson, onU
   const names = node.people.map(person => getPersonName(person, language))
     .join(language === 'ta' ? ' மற்றும் ' : ' and ');
   const expanded = !node.collapsed;
+  const description = typeof node.description === 'object' && node.description
+    ? node.description
+    : { en: node.description || '', ta: '' };
+  const hasDescription = Boolean(description.en || description.ta);
   const peopleRef = useRef(null);
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+
+  useEffect(() => {
+    if (node.searchShine || !hasDescription) setDescriptionOpen(false);
+  }, [node.searchShine, hasDescription]);
 
   useEffect(() => {
     if (editingNodeId !== node.id || !peopleRef.current) return;
@@ -72,17 +81,27 @@ export default function PartnerCard({ node, style, language, onUpdatePerson, onU
           </Fragment>
         ))}
       </div>
-      {node.isFocused && node.description && (() => {
-        const d = typeof node.description === 'object' ? node.description : { en: node.description, ta: '' };
-        if (!d.en && !d.ta) return null;
-        return <DescDisplay desc={d} />;
-      })()}
+      {descriptionOpen && hasDescription && <DescDisplay desc={description} />}
       {node.isFocused && node.group && (
         <div className="card-details">
           {node.group && <span className="detail-tag">{text('Group:')} {node.group}</span>}
         </div>
       )}
       <div className="actions">
+        {hasDescription && (
+          <button
+            type="button"
+            className="mini description-toggle"
+            aria-expanded={descriptionOpen}
+            aria-label={text('Description')}
+            onClick={event => {
+              event.stopPropagation();
+              setDescriptionOpen(open => !open);
+            }}
+          >
+            {text('Description')}
+          </button>
+        )}
         <button type="button" className="mini" onClick={() => onAddChild?.(node.id)}>+ {text('Child')} ({node.childCount})</button>
         {node.childCount > 0 && (
           <button type="button" className="mini branch-toggle" aria-expanded={expanded} onClick={() => onToggleBranch?.(node.id)}>

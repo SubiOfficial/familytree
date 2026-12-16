@@ -10,7 +10,16 @@ export default function SingleCard({ node, style, language, onUpdatePerson, onUp
   const text = value => translate(language, value);
   const person = node.people[0];
   const expanded = !node.collapsed;
+  const description = typeof node.description === 'object' && node.description
+    ? node.description
+    : { en: node.description || '', ta: '' };
+  const hasDescription = Boolean(description.en || description.ta);
   const nameRef = useRef(null);
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+
+  useEffect(() => {
+    if (node.searchShine || !hasDescription) setDescriptionOpen(false);
+  }, [node.searchShine, hasDescription]);
 
   useEffect(() => {
     if (editingNodeId === node.id && nameRef.current) {
@@ -66,17 +75,27 @@ export default function SingleCard({ node, style, language, onUpdatePerson, onUp
           onGenderDetect={(g) => onUpdateGender?.(node.id, g)}
         />
       </div>
-      {node.isFocused && node.description && (() => {
-        const d = typeof node.description === 'object' ? node.description : { en: node.description, ta: '' };
-        if (!d.en && !d.ta) return null;
-        return <DescDisplay desc={d} />;
-      })()}
+      {descriptionOpen && hasDescription && <DescDisplay desc={description} />}
       {node.isFocused && node.group && (
         <div className="card-details">
           {node.group && <span className="detail-tag">{text('Group:')} {node.group}</span>}
         </div>
       )}
       <div className="actions">
+        {hasDescription && (
+          <button
+            type="button"
+            className="mini description-toggle"
+            aria-expanded={descriptionOpen}
+            aria-label={text('Description')}
+            onClick={event => {
+              event.stopPropagation();
+              setDescriptionOpen(open => !open);
+            }}
+          >
+            {text('Description')}
+          </button>
+        )}
         {!node.isRoot && (
           <button type="button" className="mini" onClick={() => onAddPartner?.(node.id)}>+ {text('Partner')}</button>
         )}
