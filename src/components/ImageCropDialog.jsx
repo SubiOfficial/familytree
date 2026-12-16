@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { translate, useLanguage } from '../language.jsx';
 
 const VIEW_SIZE = 280;
 const OUTPUT_SIZE = 600;
@@ -19,6 +20,8 @@ function blobToDataUrl(blob) {
 }
 
 export default function ImageCropDialog({ file, onCancel, onSave }) {
+  const language = useLanguage();
+  const text = value => translate(language, value);
   const [image, setImage] = useState(null);
   const [rotation, setRotation] = useState(0);
   const [zoom, setZoom] = useState(1);
@@ -153,8 +156,8 @@ export default function ImageCropDialog({ file, onCancel, onSave }) {
         aria-labelledby="photo-crop-title"
         onPointerDown={event => event.stopPropagation()}
       >
-        <h2 id="photo-crop-title">Crop profile photo</h2>
-        <p className="photo-crop-hint">Drag the image to position it. Use the controls to zoom or rotate.</p>
+        <h2 id="photo-crop-title">{text('Crop profile photo')}</h2>
+        <p className="photo-crop-hint">{text('Drag the image to position it. Use the controls to zoom or rotate.')}</p>
         {image ? (
           <div
             className="photo-crop-viewport"
@@ -168,7 +171,7 @@ export default function ImageCropDialog({ file, onCancel, onSave }) {
             <img
               ref={imageRef}
               src={image.source}
-              alt="Selected image crop preview"
+              alt={text('Selected image crop preview')}
               draggable="false"
               style={{
                 width: image.width * fitScale * zoom,
@@ -180,17 +183,17 @@ export default function ImageCropDialog({ file, onCancel, onSave }) {
             />
           </div>
         ) : (
-          <div className="photo-crop-loading" role="status">Loading image…</div>
+          <div className="photo-crop-loading" role="status">{text('Loading image…')}</div>
         )}
         <div className="photo-crop-controls">
           <button type="button" onClick={() => setRotation(value => (value + 270) % 360)} disabled={!image || saving}>
-            Rotate left
+            {text('Rotate left')}
           </button>
           <button type="button" onClick={() => setRotation(value => (value + 90) % 360)} disabled={!image || saving}>
-            Rotate right
+            {text('Rotate right')}
           </button>
           <label>
-            Zoom
+            {text('Zoom')}
             <input
               type="range"
               min="1"
@@ -202,11 +205,11 @@ export default function ImageCropDialog({ file, onCancel, onSave }) {
             />
           </label>
         </div>
-        {error && <p className="photo-crop-error" role="alert">{error}</p>}
+        {error && <p className="photo-crop-error" role="alert">{text(error)}</p>}
         <div className="photo-crop-actions">
-          <button type="button" className="photo-crop-cancel" onClick={onCancel} disabled={saving}>Cancel</button>
+          <button type="button" className="photo-crop-cancel" onClick={onCancel} disabled={saving}>{text('Cancel')}</button>
           <button type="button" className="photo-crop-save" onClick={handleSave} disabled={!image || saving}>
-            {saving ? 'Saving…' : 'Save crop'}
+            {saving ? text('Saving…') : text('Save crop')}
           </button>
         </div>
       </section>

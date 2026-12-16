@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { translate } from '../language.jsx';
+import { FamilyDeityIcon } from './Icons.jsx';
 
 const DEITIES = ['கொன்றையாண்டி அய்யனார்', 'கருப்பஞானியர்'];
 
@@ -11,7 +13,8 @@ function loadSelectedDeity(deities) {
   }
 }
 
-export default function FamilyDeityPicker({ onSelect, extraDeities = [] }) {
+export default function FamilyDeityPicker({ onSelect, extraDeities = [], language = 'en' }) {
+  const text = value => translate(language, value);
   const deityOptions = [...DEITIES, ...extraDeities];
   const [selectedDeity, setSelectedDeity] = useState(() => loadSelectedDeity(deityOptions));
   const [showMenu, setShowMenu] = useState(false);
@@ -60,7 +63,8 @@ export default function FamilyDeityPicker({ onSelect, extraDeities = [] }) {
         aria-haspopup="menu"
         onClick={() => setShowMenu(open => !open)}
       >
-        <span>Family Deity</span>
+        <FamilyDeityIcon />
+        <span>{text('Family Deity')}</span>
         <span className="family-deity-chevron" aria-hidden="true">▾</span>
       </button>
       {showMenu && (

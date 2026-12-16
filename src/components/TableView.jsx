@@ -2,12 +2,14 @@ import { Fragment, useState } from 'react';
 import { formatGen } from './GenerationDialog.jsx';
 import { getPersonName } from '../personName.js';
 import { getGenderLabel } from '../genderLabel.js';
+import { translate } from '../language.jsx';
 
 function PersonAvatar({ person, size, language }) {
+  const photoLabel = translate(language, 'photo');
   return (
     <span className={`tv-avatar tv-avatar-${size}`}>
       {person?.img
-        ? <img src={person.img} alt={getPersonName(person, language) ? `${getPersonName(person, language)} photo` : ''} />
+        ? <img src={person.img} alt={getPersonName(person, language) ? `${getPersonName(person, language)} ${photoLabel}` : ''} />
         : (
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 12a4.25 4.25 0 1 0 0-8.5 4.25 4.25 0 0 0 0 8.5Zm0 2c-4.3 0-7.5 2.3-7.5 5.2V21h15v-1.8c0-2.9-3.2-5.2-7.5-5.2Z" />
@@ -18,6 +20,7 @@ function PersonAvatar({ person, size, language }) {
 }
 
 export default function TableView({ nodes, generations, language = 'en' }) {
+  const text = value => translate(language, value);
   const [expandedId, setExpandedId] = useState(null);
 
   const sorted = [...nodes].sort((a, b) => {
@@ -32,12 +35,12 @@ export default function TableView({ nodes, generations, language = 'en' }) {
       <table className="tv-table">
         <thead>
           <tr>
-            <th>{language === 'ta' ? 'தலைமுறை' : 'Gen'}</th>
-            <th>Name</th>
-            <th>Partner</th>
-            <th>{language === 'ta' ? 'பாலினம்' : 'Gender'}</th>
-            <th>Children</th>
-            <th>Description</th>
+            <th>{text('Gen')}</th>
+            <th>{text('Name')}</th>
+            <th>{text('Partner')}</th>
+            <th>{text('Gender')}</th>
+            <th>{text('Children')}</th>
+            <th>{text('Description')}</th>
           </tr>
         </thead>
         <tbody>
@@ -48,7 +51,9 @@ export default function TableView({ nodes, generations, language = 'en' }) {
             const isOpen = expandedId === n.id;
             const description = typeof n.description === 'string'
               ? n.description
-              : n.description?.en || n.description?.ta || '';
+              : language === 'ta'
+                ? n.description?.ta || n.description?.en || ''
+                : n.description?.en || n.description?.ta || '';
             const genderLabel = getGenderLabel(n.gender, language);
             const genderDetail = n.gender === 'male'
               ? `♂ ${genderLabel}`
@@ -66,7 +71,7 @@ export default function TableView({ nodes, generations, language = 'en' }) {
                       <button
                         type="button"
                         className="tv-toggle"
-                        aria-label={`${isOpen ? 'Collapse' : 'Expand'} details for ${getPersonName(n.people[0], language) || 'person'}`}
+                        aria-label={`${text(isOpen ? 'Collapse' : 'Expand')} ${text('details for')} ${getPersonName(n.people[0], language) || text('person')}`}
                         aria-expanded={isOpen}
                         onClick={event => {
                           event.stopPropagation();
@@ -94,39 +99,41 @@ export default function TableView({ nodes, generations, language = 'en' }) {
                             <div className="tv-detail-name">{getPersonName(n.people[0], language)}</div>
                             {n.people[1] && <div className="tv-detail-partner">♥ {getPersonName(n.people[1], language)}</div>}
                           </div>
-                          {gen && <span className="tv-detail-gen" style={{ background: gen.color }}>{language === 'ta' ? 'தலைமுறை' : 'Generation'} {formatGen(gen.number, gen.format)}</span>}
+                          {gen && <span className="tv-detail-gen" style={{ background: gen.color }}>{text('Generation')} {formatGen(gen.number, gen.format)}</span>}
                         </div>
                         <div className="tv-detail-grid">
                           <div className="tv-detail-item">
-                            <span className="tv-detail-label">{language === 'ta' ? 'பாலினம்' : 'Gender'}</span>
+                            <span className="tv-detail-label">{text('Gender')}</span>
                             <span className={`tv-detail-value tv-${n.gender}`}>{genderDetail}</span>
                           </div>
                           <div className="tv-detail-item">
-                            <span className="tv-detail-label">Parent</span>
-                            <span className="tv-detail-value">{parent ? getPersonName(parent.people[0], language) : '— (Root)'}</span>
+                            <span className="tv-detail-label">{text('Parent')}</span>
+                            <span className="tv-detail-value">{parent ? getPersonName(parent.people[0], language) : `— (${text('Root')})`}</span>
                           </div>
                           <div className="tv-detail-item">
-                            <span className="tv-detail-label">Type</span>
-                            <span className="tv-detail-value">{n.type === 'partner' ? 'Partner card' : 'Single'}{n.isRoot ? ' (Root)' : ''}</span>
+                            <span className="tv-detail-label">{text('Type')}</span>
+                            <span className="tv-detail-value">{text(n.type === 'partner' ? 'Partner card' : 'Single')}{n.isRoot ? ` (${text('Root')})` : ''}</span>
                           </div>
                           <div className="tv-detail-item">
-                            <span className="tv-detail-label">Group</span>
+                            <span className="tv-detail-label">{text('Group')}</span>
                             <span className="tv-detail-value">{n.group || '—'}</span>
                           </div>
                         </div>
                         {description && (
                           <div className="tv-detail-desc">
-                            <span className="tv-detail-label">Description</span>
+                            <span className="tv-detail-label">{text('Description')}</span>
                             <p>{description}</p>
                           </div>
                         )}
                         {children.length > 0 && (
                           <div className="tv-detail-children">
-                            <span className="tv-detail-label">Children ({children.length})</span>
+                            <span className="tv-detail-label">{text('Children')} ({children.length})</span>
                             <div className="tv-detail-child-list">
                               {children.map(c => (
                                 <span key={c.id} className="tv-detail-child-tag" onClick={() => setExpandedId(c.id)}>
-                                  {getPersonName(c.people[0], language)}{c.people[1] ? ` & ${getPersonName(c.people[1], language)}` : ''}
+                                  {getPersonName(c.people[0], language)}{c.people[1]
+                                    ? `${language === 'ta' ? ' மற்றும் ' : ' & '}${getPersonName(c.people[1], language)}`
+                                    : ''}
                                 </span>
                               ))}
                             </div>

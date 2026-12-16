@@ -3,8 +3,11 @@ import Person from './Person.jsx';
 import GenderBadge from './GenderBadge.jsx';
 import DescDisplay from './DescDisplay.jsx';
 import { formatBirthOrder } from '../birthOrder.js';
+import { translate } from '../language.jsx';
+import { getPersonName } from '../personName.js';
 
-export default function SingleCard({ node, style, language, onUpdatePerson, onUpdateGender, onDelete, onAddPartner, onAddChild, onToggleBranch, onDragStart, onContextMenu, editingNodeId, onEditDone, focusedNodeId, onFocusNode }) {
+export default function SingleCard({ node, style, language, onUpdatePerson, onUpdateGender, onDelete, onAddPartner, onAddChild, onToggleBranch, onDragStart, onContextMenu, editingNodeId, onEditDone, focusedNodeId, onFocusNode, onSearchShineComplete }) {
+  const text = value => translate(language, value);
   const person = node.people[0];
   const expanded = !node.collapsed;
   const nameRef = useRef(null);
@@ -24,11 +27,12 @@ export default function SingleCard({ node, style, language, onUpdatePerson, onUp
   if (node.genLabel) classes.push('has-generation');
   if (node.isFocused) classes.push('focused');
   if (node.isBlurred) classes.push('blurred');
+  if (node.searchShine) classes.push('search-shine-active', `search-shine-${node.searchShine}`);
 
   return (
     <article
       className={classes.join(' ')}
-      aria-label={`Family tree card for ${language === 'ta' ? person.nameTa || person.name : person.name}`}
+      aria-label={`${text('Family tree card for')} ${getPersonName(person, language) || text('Unknown')}`}
       data-id={node.id}
       style={style}
       onContextMenu={(e) => onContextMenu?.(node.id, e)}
@@ -41,13 +45,13 @@ export default function SingleCard({ node, style, language, onUpdatePerson, onUp
           <span className="dot" /><span className="dot" />
           <span className="dot" /><span className="dot" />
         </div>
-        <button type="button" className="del" aria-label="Delete card" onClick={() => onDelete?.(node.id)}>&times;</button>
+        <button type="button" className="del" aria-label={text('Delete card')} onClick={() => onDelete?.(node.id)}>&times;</button>
       </div>
-      {node.isRoot && <span className="root-badge">Root node</span>}
+      {node.isRoot && <span className="root-badge">{text('Root node')}</span>}
       {node.group && <span className="group-badge">{node.group}</span>}
       {node.genLabel && <span className="gen-badge" style={{ '--generation-color': node.genColor }}>{node.genLabel}</span>}
       {Number.isSafeInteger(node.birthOrder) && node.birthOrder > 0 && (
-        <span className="birth-order-badge" title={`Birth order ${formatBirthOrder(node.birthOrder)}`} aria-label={`Birth order ${formatBirthOrder(node.birthOrder)}`}>
+        <span className="birth-order-badge" title={`${text('Birth order')} ${formatBirthOrder(node.birthOrder)}`} aria-label={`${text('Birth order')} ${formatBirthOrder(node.birthOrder)}`}>
           {formatBirthOrder(node.birthOrder)}
         </span>
       )}
@@ -57,7 +61,7 @@ export default function SingleCard({ node, style, language, onUpdatePerson, onUp
           index={0}
           person={person}
           language={language}
-          photoLabel="Profile photo placeholder"
+          photoLabel={text('Profile photo placeholder')}
           onChange={(p) => onUpdatePerson?.(node.id, 0, p)}
           onGenderDetect={(g) => onUpdateGender?.(node.id, g)}
         />
@@ -69,20 +73,28 @@ export default function SingleCard({ node, style, language, onUpdatePerson, onUp
       })()}
       {node.isFocused && node.group && (
         <div className="card-details">
-          {node.group && <span className="detail-tag">Group: {node.group}</span>}
+          {node.group && <span className="detail-tag">{text('Group:')} {node.group}</span>}
         </div>
       )}
       <div className="actions">
         {!node.isRoot && (
-          <button type="button" className="mini" onClick={() => onAddPartner?.(node.id)}>+ Partner</button>
+          <button type="button" className="mini" onClick={() => onAddPartner?.(node.id)}>+ {text('Partner')}</button>
         )}
-        <button type="button" className="mini" onClick={() => onAddChild?.(node.id)}>+ Child ({node.childCount})</button>
+        <button type="button" className="mini" onClick={() => onAddChild?.(node.id)}>+ {text('Child')} ({node.childCount})</button>
         {node.childCount > 0 && (
           <button type="button" className="mini branch-toggle" aria-expanded={expanded} onClick={() => onToggleBranch?.(node.id)}>
-            {expanded ? 'Collapse' : 'Expand'} ({node.childCount})
+            {text(expanded ? 'Collapse' : 'Expand')} ({node.childCount})
           </button>
         )}
       </div>
+      {node.searchShine && (
+        <span className="search-shine-clip" aria-hidden="true">
+          <span
+            className={`search-shine-effect search-shine-effect-${node.searchShine}`}
+            onAnimationEnd={() => onSearchShineComplete?.(node.id, node.searchShine)}
+          />
+        </span>
+      )}
     </article>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getPersonName } from '../personName.js';
+import { translate } from '../language.jsx';
 
 function toRoman(n) {
   const vals = [1000,900,500,400,100,90,50,40,10,9,5,4,1];
@@ -30,6 +31,7 @@ const PRESETS = [
 ];
 
 export default function GenerationDialog({ node, generations, allNodes, onSave, onClose, language = 'en' }) {
+  const text = value => translate(language, value);
   const existing = node.generationId ? generations.find(g => g.id === node.generationId) : null;
   const [format, setFormat] = useState(existing?.format || 'numeric');
   const [selectedGenId, setSelectedGenId] = useState(existing?.id || null);
@@ -68,18 +70,18 @@ export default function GenerationDialog({ node, generations, allNodes, onSave, 
 
   const selectedGen = selectedGenId ? generations.find(g => g.id === selectedGenId) : null;
   const previewLabel = createNew
-    ? `Generation ${formatGen(nextNumber, format)}`
+    ? `${text('Generation')} ${formatGen(nextNumber, format)}`
     : selectedGen
-      ? `Generation ${formatGen(selectedGen.number, format)}`
-      : 'Select a generation';
+      ? `${text('Generation')} ${formatGen(selectedGen.number, format)}`
+      : text('Select a generation');
 
   return (
     <div className="gen-overlay" onMouseDown={onClose}>
       <div className="gen-dialog" onMouseDown={e => e.stopPropagation()}>
-        <h3 className="gen-title">Set Generation</h3>
+        <h3 className="gen-title">{text('Set Generation')}</h3>
 
         <div className="gen-section">
-          <label className="gen-label">Numbering Format</label>
+          <label className="gen-label">{text('Numbering Format')}</label>
           <div className="gen-formats">
             {[
               { key: 'numeric', label: '1, 2, 3', example: '1' },
@@ -98,13 +100,13 @@ export default function GenerationDialog({ node, generations, allNodes, onSave, 
         </div>
 
         <div className="gen-section">
-          <label className="gen-label">Generation</label>
+          <label className="gen-label">{text('Generation')}</label>
           <div className="gen-list">
             <button
               className={`gen-option ${createNew ? 'active' : ''}`}
               onClick={() => { setCreateNew(true); setSelectedGenId(null); }}
             >
-              + New Generation ({formatGen(nextNumber, format)})
+              + {text('New Generation')} ({formatGen(nextNumber, format)})
             </button>
             {generations.map(g => (
               <button
@@ -113,14 +115,14 @@ export default function GenerationDialog({ node, generations, allNodes, onSave, 
                 onClick={() => { setCreateNew(false); setSelectedGenId(g.id); handleColorChange(g.color); }}
               >
                 <span className="gen-option-dot" style={{ background: g.color }} />
-                Generation {formatGen(g.number, format)}
+                {text('Generation')} {formatGen(g.number, format)}
               </button>
             ))}
           </div>
         </div>
 
         <div className="gen-section">
-          <label className="gen-label">Color</label>
+          <label className="gen-label">{text('Color')}</label>
           <div className="gen-colors">
             {PRESETS.map(c => (
               <button
@@ -130,7 +132,7 @@ export default function GenerationDialog({ node, generations, allNodes, onSave, 
                 onClick={() => handleColorChange(c)}
               />
             ))}
-            <label className="gen-swatch gen-custom-swatch" title="Custom">
+            <label className="gen-swatch gen-custom-swatch" title={text('Custom')}>
               <span>+</span>
               <input
                 type="color"
@@ -152,16 +154,17 @@ export default function GenerationDialog({ node, generations, allNodes, onSave, 
         </div>
 
         <div className="gen-section">
-          <label className="gen-label">Apply to Nodes</label>
+          <label className="gen-label">{text('Apply to Nodes')}</label>
           <div className="gen-node-list">
             {allNodes.map(n => {
-              const name = n.people.map(person => getPersonName(person, language)).join(' & ');
+              const name = n.people.map(person => getPersonName(person, language))
+                .join(language === 'ta' ? ' மற்றும் ' : ' & ');
               const isSibling = siblings.some(s => s.id === n.id);
               return (
                 <label key={n.id} className={`gen-node-item ${isSibling ? 'sibling' : ''}`}>
                   <input type="checkbox" checked={selectedNodeIds.includes(n.id)} onChange={() => toggleNode(n.id)} />
                   <span>{name}</span>
-                  {isSibling && <span className="gen-sibling-tag">sibling</span>}
+                  {isSibling && <span className="gen-sibling-tag">{text('sibling')}</span>}
                 </label>
               );
             })}
@@ -169,16 +172,16 @@ export default function GenerationDialog({ node, generations, allNodes, onSave, 
         </div>
 
         <div className="gen-section">
-          <label className="gen-label">Preview</label>
+          <label className="gen-label">{text('Preview')}</label>
           <div className="gen-preview" style={{ background: color + '30', borderColor: color }}>
             <span className="gen-preview-badge" style={{ background: color }}>{previewLabel}</span>
-            <span className="gen-preview-text">Node will look like this</span>
+            <span className="gen-preview-text">{text('Node will look like this')}</span>
           </div>
         </div>
 
         <div className="gen-actions">
-          <button className="gen-btn gen-cancel" onClick={onClose}>Cancel</button>
-          <button className="gen-btn gen-save" onClick={handleSave}>Save</button>
+          <button className="gen-btn gen-cancel" onClick={onClose}>{text('Cancel')}</button>
+          <button className="gen-btn gen-save" onClick={handleSave}>{text('Save')}</button>
         </div>
       </div>
     </div>

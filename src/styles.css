@@ -146,19 +146,15 @@ body.panning * {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--ink);
   line-height: 1;
   white-space: nowrap;
 }
 
 .header-count strong {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .theme-toggle {
@@ -234,6 +230,10 @@ body.panning * {
 }
 
 .header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
   padding: 6px 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -288,6 +288,129 @@ body.panning * {
   gap: 5px;
   min-width: 70px;
   font-variant-numeric: tabular-nums;
+}
+
+.search-trigger {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  color: #38764f;
+}
+
+.search-dropdown {
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(420px, calc(100dvh - var(--header-height) - 16px));
+  overflow: auto;
+  padding: 8px;
+}
+
+@media (max-width: 1100px) {
+  .search-control .search-dropdown {
+    position: fixed;
+    top: calc(var(--header-height) + 4px);
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-width: 420px;
+    max-height: min(420px, calc(100dvh - var(--header-height) - 16px));
+    margin: 0 auto;
+    z-index: 52;
+  }
+
+  .search-control .search-dropdown input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .search-result-option,
+  .search-result-fill {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
+
+.search-dropdown input {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.search-dropdown input:focus {
+  border-color: #4f8b68;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #4f8b68 18%, transparent);
+}
+
+.search-results {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.search-result-row {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border-radius: 7px;
+}
+
+.search-result-row:hover,
+.search-result-row.selected {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.search-result-option,
+.search-result-fill {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.search-result-option {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 8px 7px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.search-result-option mark {
+  border-radius: 3px;
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.search-result-fill {
+  flex: 0 0 34px;
+  border-radius: 0 7px 7px 0;
+  color: #38764f;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.search-result-fill:hover,
+.search-result-fill:focus-visible {
+  background: color-mix(in srgb, #38764f 15%, transparent);
+}
+
+.search-no-results {
+  margin: 0;
+  padding: 10px 7px;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .header-icon {
@@ -700,6 +823,97 @@ body.panning * {
   border-radius: 12px;
   object-fit: contain;
   box-shadow: 0 12px 40px rgba(0, 0, 0, .4);
+}
+
+.profile-photo-viewer {
+  background: rgba(0, 0, 0, .8);
+}
+
+.profile-photo-dialog {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.profile-photo-frame {
+  position: relative;
+  display: grid;
+  width: min(400px, calc(100vw - 48px));
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 10px;
+  background: #101318;
+  touch-action: none;
+  cursor: default;
+}
+
+.profile-photo-frame.is-zoomed {
+  cursor: grab;
+}
+
+.profile-photo-frame.is-zoomed:active {
+  cursor: grabbing;
+}
+
+.profile-photo-frame img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  object-fit: contain;
+  box-shadow: none;
+  transform-origin: center;
+  user-select: none;
+}
+
+.profile-photo-status {
+  position: absolute;
+  z-index: 1;
+  padding: 8px;
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+.profile-photo-zoom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #fff;
+}
+
+.profile-photo-zoom-controls button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.profile-photo-zoom-controls button:hover:not(:disabled) {
+  background: #f0f0f0;
+}
+
+.profile-photo-zoom-controls button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.profile-photo-zoom-controls output {
+  min-width: 46px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .family-deity-image-viewer-close {
@@ -1481,6 +1695,64 @@ body.panning * {
   z-index: 1;
 }
 
+.unit.search-shine-active {
+  overflow: visible;
+}
+
+.search-shine-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.search-shine-effect {
+  position: absolute;
+  top: -70%;
+  left: -32%;
+  z-index: 1;
+  width: 36%;
+  height: 240%;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(104, 110, 120, .04) 28%,
+    rgba(155, 162, 172, .2) 42%,
+    rgba(225, 230, 236, .62) 47.5%,
+    rgba(255, 255, 255, .96) 50%,
+    rgba(225, 230, 236, .62) 52.5%,
+    rgba(155, 162, 172, .2) 58%,
+    transparent 76%
+  );
+  filter: blur(2px);
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.search-shine-effect-a {
+  animation: search-node-shine-a 2s ease-in-out forwards;
+}
+
+.search-shine-effect-b {
+  animation: search-node-shine-b 2s ease-in-out forwards;
+}
+
+@keyframes search-node-shine-a {
+  0% { opacity: 0; transform: translate(-120%, -25%) rotate(35deg); }
+  12%, 86% { opacity: 1; }
+  100% { opacity: 0; transform: translate(260%, 25%) rotate(35deg); }
+}
+
+@keyframes search-node-shine-b {
+  0% { opacity: 0; transform: translate(-120%, -25%) rotate(35deg); }
+  12%, 86% { opacity: 1; }
+  100% { opacity: 0; transform: translate(260%, 25%) rotate(35deg); }
+}
+
 .world > .unit {
   animation: tree-leaf-sway 12s ease-in-out infinite;
 }
@@ -1505,6 +1777,15 @@ body.panning * {
 
 @media (prefers-reduced-motion: reduce) {
   .world > .unit {
+    animation: none;
+  }
+
+  .search-shine-clip {
+    display: none;
+  }
+
+  .search-shine-effect-a,
+  .search-shine-effect-b {
     animation: none;
   }
 }
@@ -1598,6 +1879,14 @@ body.panning * {
   color: #999;
 }
 
+.unit.search-shine-active .gender-badge,
+.unit.search-shine-active .birth-order-badge,
+.unit.search-shine-active .root-badge,
+.unit.search-shine-active .group-badge,
+.unit.search-shine-active .gen-badge {
+  z-index: 21;
+}
+
 /* ---------- Drag handle (6-dot grid) ---------- */
 .drag-handle {
   width: 12px;
@@ -1685,6 +1974,19 @@ body.panning * {
   background-position: center;
   flex-shrink: 0;
   overflow: hidden;
+}
+
+.file-picker-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .person-photo-wrap {
@@ -2598,12 +2900,23 @@ body.panning * {
     min-width: 0;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 3px;
   }
 
   .header-actions > .header-dropdown-wrap {
     display: flex;
     align-items: center;
+  }
+
+  .header-actions .header-count {
+    gap: 4px;
+    padding: 0 10px;
+  }
+
+  .header-actions .header-btn {
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 11px;
   }
 }
 
@@ -2825,9 +3138,9 @@ body.panning * {
 }
 
 :root[data-theme="dark"] .gen-badge {
-  background: color-mix(in srgb, var(--generation-color, var(--card)) 25%, var(--card));
-  border-color: color-mix(in srgb, var(--generation-color, var(--border)) 55%, var(--border));
-  color: var(--ink);
+  background: var(--generation-color, var(--card));
+  border-color: var(--generation-color, var(--border));
+  color: #6b5c4c;
 }
 
 :root[data-theme="dark"] .photo {

@@ -1,4 +1,8 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
+import DeleteConfirmDialog from './DeleteConfirmDialog.jsx';
+import { translate, useLanguage } from '../language.jsx';
+import { getPersonName } from '../personName.js';
 
 const COLORS = [
   { label: 'None', value: '' },
@@ -13,20 +17,23 @@ const COLORS = [
 ];
 
 export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onEdit, onSetTamilNames, onSetColor, onSetDescription, onSetGroup, onSetGeneration, onSetBirthOrder, showViewFamily = false, onViewFamily }) {
+  const language = useLanguage();
+  const text = value => translate(language, value);
   const [sub, setSub] = useState(null);
   const existing = typeof node.description === 'object' && node.description ? node.description : { en: node.description || '', ta: '' };
   const [descEn, setDescEn] = useState(existing.en);
   const [descTa, setDescTa] = useState(existing.ta);
   const [descTab, setDescTab] = useState('en');
-  const [tamilNames, setTamilNames] = useState(() => node.people.map(person => person.nameTa || ''));
+  const [tamilNames, setTamilNames] = useState(() => node.people.map(person => getPersonName(person, 'ta')));
   const [groupName, setGroupName] = useState('');
   const [birthOrder, setBirthOrder] = useState(node.birthOrder == null ? '' : String(node.birthOrder));
   const [birthOrderError, setBirthOrderError] = useState('');
+  const [pendingDeleteAction, setPendingDeleteAction] = useState(null);
   const colorRef = useRef(null);
   const menuRef = useRef(null);
   const [menuPosition, setMenuPosition] = useState({ x, y });
   const hasTamilNames = node.people.some(person => person.nameTa?.trim());
-  const tamilNamesLabel = node.people.length > 1 ? 'Tamil Names' : 'Tamil Name';
+  const tamilNamesLabel = text(node.people.length > 1 ? 'Tamil Names' : 'Tamil Name');
 
   useLayoutEffect(() => {
     const menu = menuRef.current;
@@ -49,6 +56,23 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
 
   const handleDescSave = () => {
     onSetDescription(node.id, { en: descEn, ta: descTa });
+    onClose();
+  };
+
+  const confirmPendingDelete = () => {
+    if (pendingDeleteAction === 'description') {
+      onSetDescription(node.id, { en: '', ta: '' });
+    } else if (pendingDeleteAction === 'group') {
+      onSetGroup(node.id, '');
+    } else if (pendingDeleteAction === 'birth-order') {
+      const error = onSetBirthOrder(node.id, null);
+      if (error) {
+        setBirthOrderError(error);
+        setPendingDeleteAction(null);
+        return;
+      }
+    }
+    setPendingDeleteAction(null);
     onClose();
   };
 
@@ -75,7 +99,7 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
     e.preventDefault();
     const value = Number(birthOrder);
     if (!Number.isSafeInteger(value) || value < 1) {
-      setBirthOrderError('Enter a whole number greater than 0.');
+      setBirthOrderError(text('Enter a whole number greater than 0.'));
       return;
     }
     const error = onSetBirthOrder(node.id, value);
@@ -87,12 +111,7 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
   };
 
   const handleBirthOrderClear = () => {
-    const error = onSetBirthOrder(node.id, null);
-    if (error) {
-      setBirthOrderError(error);
-      return;
-    }
-    onClose();
+    setPendingDeleteAction('birth-order');
   };
 
   return (
@@ -102,26 +121,26 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
           <>
             {showViewFamily && (
               <button className="ctx-item" onClick={() => { onViewFamily(node.id); onClose(); }}>
-                View Family
+                {text('View Family')}
               </button>
             )}
-            <button className="ctx-item" onClick={() => { onEdit(node.id); onClose(); }}>Edit Name</button>
+            <button className="ctx-item" onClick={() => { onEdit(node.id); onClose(); }}>{text('Edit Name')}</button>
             <button className="ctx-item" onClick={() => setSub('tamil-names')}>
-              {hasTamilNames ? 'Edit' : 'Add'} {tamilNamesLabel}
+              {text(hasTamilNames ? 'Edit' : 'Add')} {tamilNamesLabel}
             </button>
-            <button className="ctx-item" onClick={() => { onDelete(node.id); onClose(); }}>Delete</button>
-            <button className="ctx-item" onClick={() => setSub('color')}>Color</button>
+            <button className="ctx-item" onClick={() => { onDelete(node.id); onClose(); }}>{text('Delete')}</button>
+            <button className="ctx-item" onClick={() => setSub('color')}>{text('Color')}</button>
             {(existing.en || existing.ta) ? (
               <>
-                <button className="ctx-item" onClick={() => setSub('desc')}>Edit Description</button>
-                <button className="ctx-item ctx-danger" onClick={() => { onSetDescription(node.id, { en: '', ta: '' }); onClose(); }}>Delete Description</button>
+                <button className="ctx-item" onClick={() => setSub('desc')}>{text('Edit Description')}</button>
+                <button className="ctx-item ctx-danger" onClick={() => setPendingDeleteAction('description')}>{text('Delete Description')}</button>
               </>
             ) : (
-              <button className="ctx-item" onClick={() => setSub('desc')}>Add Description</button>
+              <button className="ctx-item" onClick={() => setSub('desc')}>{text('Add Description')}</button>
             )}
-            <button className="ctx-item" onClick={() => setSub('group')}>Group</button>
-            <button className="ctx-item" onClick={() => { onSetGeneration(node.id); onClose(); }}>Set Generation</button>
-            <button className="ctx-item" onClick={() => setSub('birth-order')}>Set Birth Order</button>
+            <button className="ctx-item" onClick={() => setSub('group')}>{text('Group')}</button>
+            <button className="ctx-item" onClick={() => { onSetGeneration(node.id); onClose(); }}>{text('Set Generation')}</button>
+            <button className="ctx-item" onClick={() => setSub('birth-order')}>{text('Set Birth Order')}</button>
           </>
         )}
 
@@ -129,7 +148,7 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
           <>
             <div className="ctx-header">
               <button className="ctx-back" onClick={() => setSub(null)}>&larr;</button>
-              <span>Pick Color</span>
+              <span>{text('Pick Color')}</span>
             </div>
             <div className="ctx-colors">
               {COLORS.map(c => (
@@ -137,11 +156,11 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
                   key={c.label}
                   className={`ctx-swatch ${node.color === c.value ? 'active' : ''}`}
                   style={{ background: c.value || 'var(--card)' }}
-                  title={c.label}
+                  title={text(c.label)}
                   onClick={() => { onSetColor(node.id, c.value); onClose(); }}
                 />
               ))}
-              <label className="ctx-swatch ctx-custom-color" title="Custom color">
+              <label className="ctx-swatch ctx-custom-color" title={text('Custom color')}>
                 <span>+</span>
                 <input
                   ref={colorRef}
@@ -157,10 +176,10 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
           <>
             <div className="ctx-header">
               <button className="ctx-back" onClick={() => setSub(null)}>&larr;</button>
-              <span>Description</span>
+              <span>{text('Description')}</span>
             </div>
             <div className="ctx-desc-tabs">
-              <button className={`ctx-desc-tab ${descTab === 'en' ? 'active' : ''}`} onClick={() => setDescTab('en')}>English</button>
+              <button className={`ctx-desc-tab ${descTab === 'en' ? 'active' : ''}`} onClick={() => setDescTab('en')}>{text('English')}</button>
               <button className={`ctx-desc-tab ${descTab === 'ta' ? 'active' : ''}`} onClick={() => setDescTab('ta')}>தமிழ்</button>
             </div>
             {descTab === 'en' && (
@@ -168,7 +187,7 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
                 className="ctx-textarea"
                 value={descEn}
                 onChange={(e) => setDescEn(e.target.value)}
-                placeholder="Add description in English..."
+                placeholder={text('Add description in English...')}
                 rows={3}
                 autoFocus
               />
@@ -183,7 +202,7 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
                 autoFocus
               />
             )}
-            <button className="ctx-item ctx-save" onClick={handleDescSave}>Save</button>
+            <button className="ctx-item ctx-save" onClick={handleDescSave}>{text('Save')}</button>
           </>
         )}
 
@@ -191,12 +210,12 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
           <>
             <div className="ctx-header">
               <button type="button" className="ctx-back" onClick={() => setSub(null)}>&larr;</button>
-              <span>{hasTamilNames ? 'Edit' : 'Add'} {tamilNamesLabel}</span>
+              <span>{text(hasTamilNames ? 'Edit' : 'Add')} {tamilNamesLabel}</span>
             </div>
             <form className="ctx-tamil-names-form" onSubmit={handleTamilNamesSave}>
               {node.people.map((person, index) => (
                 <label className="ctx-tamil-name-field" key={`${node.id}-${index}`}>
-                  <span className="ctx-tamil-name-label">{person.name || `Person ${index + 1}`}</span>
+                  <span className="ctx-tamil-name-label">{getPersonName(person, language) || `${text('Person')} ${index + 1}`}</span>
                   <input
                     className="ctx-input"
                     type="text"
@@ -211,7 +230,7 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
                 </label>
               ))}
               <button type="submit" className="ctx-item ctx-save">
-                Save {tamilNamesLabel}
+                {text('Save')} {tamilNamesLabel}
               </button>
             </form>
           </>
@@ -221,10 +240,10 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
           <>
             <div className="ctx-header">
               <button className="ctx-back" onClick={() => setSub(null)}>&larr;</button>
-              <span>Group</span>
+              <span>{text('Group')}</span>
             </div>
             {node.group && (
-              <button className="ctx-item" onClick={() => handleGroupSelect('')}>Remove from group</button>
+              <button className="ctx-item" onClick={() => setPendingDeleteAction('group')}>{text('Remove from group')}</button>
             )}
             {groups.filter(g => g).map(g => (
               <button
@@ -238,10 +257,10 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
                 className="ctx-input"
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
-                placeholder="New group name..."
+                placeholder={text('New group name...')}
                 autoFocus
               />
-              <button type="submit" className="ctx-item ctx-save" disabled={!groupName.trim()}>Add</button>
+              <button type="submit" className="ctx-item ctx-save" disabled={!groupName.trim()}>{text('Add')}</button>
             </form>
           </>
         )}
@@ -250,10 +269,10 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
           <>
             <div className="ctx-header">
               <button className="ctx-back" onClick={() => setSub(null)}>&larr;</button>
-              <span>Set Birth Order</span>
+              <span>{text('Set Birth Order')}</span>
             </div>
             <form className="ctx-birth-order-form" onSubmit={handleBirthOrderSave}>
-              <label className="ctx-birth-order-label" htmlFor="ctx-birth-order">Birth order</label>
+              <label className="ctx-birth-order-label" htmlFor="ctx-birth-order">{text('Birth order')}</label>
               <input
                 id="ctx-birth-order"
                 className="ctx-input"
@@ -269,16 +288,35 @@ export default function ContextMenu({ x, y, node, groups, onClose, onDelete, onE
                 }}
               />
               {birthOrderError && <p className="ctx-birth-order-error" role="alert">{birthOrderError}</p>}
-              <button type="submit" className="ctx-item ctx-save">Save</button>
+              <button type="submit" className="ctx-item ctx-save">{text('Save')}</button>
               {node.birthOrder != null && (
                 <button type="button" className="ctx-item ctx-danger" onClick={handleBirthOrderClear}>
-                  Clear birth order
+                  {text('Clear birth order')}
                 </button>
               )}
             </form>
           </>
         )}
       </div>
+      {pendingDeleteAction && createPortal(
+        <DeleteConfirmDialog
+          title={pendingDeleteAction === 'description'
+            ? text('Delete description?')
+            : pendingDeleteAction === 'group' ? text('Remove from group?') : text('Clear birth order?')}
+          description={pendingDeleteAction === 'description'
+            ? 'This description will be permanently removed.'
+            : pendingDeleteAction === 'group'
+              ? 'This family member will be removed from the group.'
+              : 'The saved birth order will be cleared.'}
+          confirmLabel={pendingDeleteAction === 'description'
+            ? 'Delete description'
+            : pendingDeleteAction === 'group' ? 'Remove from group' : 'Clear birth order'}
+          confirmationPhrase={pendingDeleteAction === 'description' ? 'DELETE DESC' : 'DELETE'}
+          onClose={() => setPendingDeleteAction(null)}
+          onConfirm={confirmPendingDelete}
+        />,
+        document.body,
+      )}
     </div>
   );
 }

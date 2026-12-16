@@ -11,6 +11,7 @@ import {
   updateRamalakshmiCardMember,
   updateRamalakshmiEntity,
 } from '../ramalakshmiFamily.js';
+import { translate } from '../language.jsx';
 
 const PARENT_Y = 115;
 const ROW_GAP = 250;
@@ -110,7 +111,9 @@ export default function FamilyView({
   onSaveGeneration,
   onDeitySelect,
   onBack,
+  zoomPercent,
 }) {
+  const text = value => translate(language, value);
   const [focusedNodeId, setFocusedNodeId] = useState('family_002');
   const [editingNodeId, setEditingNodeId] = useState(null);
   const [deleteTargetId, setDeleteTargetId] = useState(null);
@@ -435,8 +438,8 @@ export default function FamilyView({
 
   const getDragOffset = (event, drag) => {
     return {
-      offsetX: drag.offsetX + event.clientX - drag.clientX,
-      offsetY: drag.offsetY + event.clientY - drag.clientY,
+      offsetX: drag.offsetX + (event.clientX - drag.clientX) * 100 / zoomPercent,
+      offsetY: drag.offsetY + (event.clientY - drag.clientY) * 100 / zoomPercent,
     };
   };
 
@@ -623,16 +626,17 @@ export default function FamilyView({
   const contextTarget = currentContextCard || null;
 
   return (
-    <section className="family-view" aria-label="Ramalakshmi Family">
+    <section className="family-view" aria-label={text('Ramalakshmi Family')}>
       <header className="family-view-banner">
-        <strong>Ramalakshmi Family</strong>
+        <strong>{text('Ramalakshmi Family')}</strong>
         <div className="family-view-banner-actions">
           <FamilyDeityPicker
             extraDeities={['பத்திரகாளி அம்மன்']}
             onSelect={onDeitySelect}
+            language={language}
           />
           <button type="button" className="family-view-back" onClick={onBack}>
-            ← Back to Tree
+            ← {text('Back to Tree')}
           </button>
         </div>
       </header>
@@ -648,7 +652,8 @@ export default function FamilyView({
           style={{
             width: contentWidth,
             height: contentHeight,
-            transform: `translate(${boardPan.x}px, ${boardPan.y}px)`,
+            transform: `translate(${boardPan.x}px, ${boardPan.y}px) scale(${zoomPercent / 100})`,
+            transformOrigin: 'center top',
           }}
         >
           <svg className="family-view-connectors" width={contentWidth} height={contentHeight} aria-hidden="true">
@@ -684,6 +689,7 @@ export default function FamilyView({
         <DeleteConfirmDialog
           title="Delete family member?"
           description="This also deletes this family member's descendants."
+          confirmationPhrase="DELETE NODE"
           onClose={() => setDeleteTargetId(null)}
           onConfirm={confirmDelete}
         />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { translate, useLanguage } from '../language.jsx';
 
 export default function DeleteConfirmDialog({
   onClose,
@@ -6,12 +7,18 @@ export default function DeleteConfirmDialog({
   title = 'Confirm deletion',
   description = "This also deletes this node's descendants.",
   confirmLabel = 'Delete',
+  confirmationPhrase = 'DELETE',
   requireTypedConfirmation = true,
   isSubmitting = false,
   error = '',
 }) {
+  const language = useLanguage();
+  const text = value => translate(language, value);
   const [confirmation, setConfirmation] = useState('');
-  const canDelete = !requireTypedConfirmation || confirmation === 'delete';
+  const expectedConfirmation = text(confirmationPhrase);
+  const showConfirmationPrompt = !['DELETE NODE', 'DELETE DESC'].includes(confirmationPhrase);
+  const canDelete = !requireTypedConfirmation
+    || confirmation.trim().toLocaleUpperCase() === expectedConfirmation.toLocaleUpperCase();
 
   useEffect(() => {
     const closeOnEscape = (event) => {
@@ -48,27 +55,30 @@ export default function DeleteConfirmDialog({
             </svg>
           </span>
           <div>
-            <h2 className="delete-confirm-title" id="delete-confirm-title">{title}</h2>
+            <h2 className="delete-confirm-title" id="delete-confirm-title">{text(title)}</h2>
             <p className="delete-confirm-description" id="delete-confirm-description">
-              {description}
+              {text(description)}
             </p>
           </div>
         </div>
         <form onSubmit={handleSubmit}>
           {requireTypedConfirmation && (
             <>
-              <label className="delete-confirm-label" htmlFor="delete-confirm-input">
-                Confirmation
-              </label>
+              {showConfirmationPrompt && (
+                <label className="delete-confirm-label" htmlFor="delete-confirm-input">
+                  {text(`Type ${confirmationPhrase} to confirm`)}
+                </label>
+              )}
               <input
                 id="delete-confirm-input"
                 className="delete-confirm-input"
                 type="text"
                 value={confirmation}
+                aria-label={showConfirmationPrompt ? undefined : text('Confirmation')}
                 onChange={(event) => setConfirmation(event.target.value)}
                 disabled={isSubmitting}
                 autoComplete="off"
-                autoCapitalize="off"
+                autoCapitalize="characters"
                 spellCheck="false"
                 autoFocus
               />
@@ -76,9 +86,9 @@ export default function DeleteConfirmDialog({
           )}
           {error && <p className="delete-confirm-error" role="alert">{error}</p>}
           <div className="delete-confirm-actions">
-            <button type="button" className="delete-confirm-cancel" onClick={onClose} disabled={isSubmitting}>Cancel</button>
+            <button type="button" className="delete-confirm-cancel" onClick={onClose} disabled={isSubmitting}>{text('Cancel')}</button>
             <button type="submit" className="delete-confirm-submit" disabled={!canDelete || isSubmitting}>
-              {isSubmitting ? 'Deleting…' : confirmLabel}
+              {isSubmitting ? text('Deleting…') : text(confirmLabel)}
             </button>
           </div>
         </form>

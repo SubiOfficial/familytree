@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import defaultTreeSong from '../../audios/tree.mp3';
+import { translate } from '../language.jsx';
 
 function AddMusicIcon() {
   return (
@@ -12,7 +13,8 @@ function AddMusicIcon() {
   );
 }
 
-export default function MusicControl() {
+export default function MusicControl({ language = 'en' }) {
+  const text = value => translate(language, value);
   const [songs, setSongs] = useState([{ name: 'tree.mp3', src: defaultTreeSong }]);
   const [selectedSongIndex, setSelectedSongIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -54,7 +56,7 @@ export default function MusicControl() {
     console.error('Unable to play family tree audio:', error);
     isPlayingRef.current = false;
     setIsPlaying(false);
-    setPlaybackError('Unable to play this audio file.');
+    setPlaybackError(text('Unable to play this audio file.'));
   };
 
   const togglePlayback = () => {
@@ -96,12 +98,12 @@ export default function MusicControl() {
       <button
         type="button"
         className="header-btn"
-        aria-label={isPlaying ? 'Pause family tree music' : 'Play family tree music'}
+        aria-label={text(isPlaying ? 'Pause family tree music' : 'Play family tree music')}
         aria-pressed={isPlaying}
-        title={isPlaying ? 'Pause music' : 'Play music'}
+        title={text(isPlaying ? 'Pause music' : 'Play music')}
         onClick={togglePlayback}
       >
-        ♫ {isPlaying ? 'On' : 'Off'}
+        ♫ {text(isPlaying ? 'On' : 'Off')}
       </button>
       <button
         type="button"
@@ -109,12 +111,12 @@ export default function MusicControl() {
         onClick={() => fileInputRef.current?.click()}
       >
         <AddMusicIcon />
-        <span>Add Song</span>
+        <span>{text('Add Song')}</span>
       </button>
       <button
         type="button"
         className="header-btn music-options-btn"
-        aria-label="Music options"
+        aria-label={text('Music options')}
         aria-expanded={showOptions}
         onClick={() => setShowOptions(open => !open)}
       >

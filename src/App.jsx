@@ -18,6 +18,7 @@ import {
 } from './ramalakshmiFamily.js';
 import { getDescendantIds, reorderSiblingNodesByBirthOrder } from './treeLayout.js';
 import { getPersonName } from './personName.js';
+import { LanguageProvider, translate } from './language.jsx';
 
 let nextId = 100;
 
@@ -118,6 +119,8 @@ export default function App() {
   const [familyDeityPage, setFamilyDeityPage] = useState('');
   const [theme, setTheme] = useState(loadTheme);
   const [zoomPercent, setZoomPercent] = useState(100);
+  const [familyViewZoomPercent, setFamilyViewZoomPercent] = useState(100);
+  const [searchHighlight, setSearchHighlight] = useState(null);
   const [language, setLanguage] = useState(loadLanguage);
   const [activeGen, setActiveGen] = useState(null);
   const [storageError, setStorageError] = useState('');
@@ -143,6 +146,11 @@ export default function App() {
     try {
       localStorage.setItem('familytree-language', language);
     } catch {}
+  }, [language]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = translate(language, 'Family Tree');
   }, [language]);
 
   const recordHistory = (snapshot = currentStateRef.current) => {
@@ -357,6 +365,49 @@ export default function App() {
 
   const handleViewFamily = id => {
     if (nodes.some(node => node.id === id)) setFamilyViewNodeId(id);
+  };
+
+  const handleSearchSelect = id => {
+    const target = nodes.find(node => node.id === id);
+    if (!target) return;
+
+    const ancestors = new Set();
+    let parentId = target.parentId;
+    while (parentId) {
+      ancestors.add(parentId);
+      parentId = nodes.find(node => node.id === parentId)?.parentId;
+    }
+
+    if (nodes.some(node => ancestors.has(node.id) && node.collapsed)) {
+      recordHistory();
+      setNodes(currentNodes => currentNodes.map(node => (
+        ancestors.has(node.id) ? { ...node, collapsed: false } : node
+      )));
+    }
+    setActiveGen(null);
+    setViewMode('canvas');
+    setFamilyDeityPage('');
+    setFamilyViewNodeId(null);
+    setFocusedNodeId(id);
+    setSearchHighlight(current => ({
+      id,
+      animation: current?.animation === 'a' ? 'b' : 'a',
+    }));
+    requestAnimationFrame(() => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const { width, height } = canvas.getBoundingClientRect();
+      setPan({
+        x: width / 2 - target.x * zoomPercent / 100,
+        y: height / 2 - target.y * zoomPercent / 100,
+      });
+    });
+  };
+
+  const handleSearchShineComplete = (id, animation) => {
+    setSearchHighlight(current => (
+      current?.id === id && current.animation === animation ? null : current
+    ));
   };
 
   const handleSaveFamilyGeneration = (generation, isNew) => {
@@ -598,6 +649,7 @@ export default function App() {
     focusedNodeId,
     language,
     onFocusNode: (id) => setFocusedNodeId(prev => prev === id ? null : id),
+    onSearchShineComplete: handleSearchShineComplete,
   };
 
   const isHidden = (nodeId) => {
@@ -631,7 +683,8 @@ export default function App() {
     ? null
     : nodes.find(node => node.id === familyViewNodeId) || null;
 
-  const treeName = getPersonName(nodes.find(n => n.isRoot)?.people[0], language) || 'Family Tree';
+  const treeName = getPersonName(nodes.find(n => n.isRoot)?.people[0], language)
+    || translate(language, 'Family Tree');
   let nearestOffscreenIndicator = null;
   let nearestOffscreenDistance = Infinity;
   if (canvasSize.width > 0 && canvasSize.height > 0) {
@@ -661,7 +714,8 @@ export default function App() {
       const marginX = Math.min(84, centerX);
       const marginY = Math.min(36, centerY);
       const direction = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
-      const name = node.people.map(person => getPersonName(person, language)).join(' & ');
+      const name = node.people.map(person => getPersonName(person, language))
+        .join(language === 'ta' ? ' மற்றும் ' : ' & ');
 
       nearestOffscreenIndicator = {
         node,
@@ -677,11 +731,12 @@ export default function App() {
     : [];
 
   return (
-    <>
+    <LanguageProvider language={language}>
+      <>
       <IconSprite />
       {storageError && <div className="storage-error" role="alert">{storageError}</div>}
       <Header
-        treeName={`${treeName} Family Tree`}
+        treeName={`${treeName} ${translate(language, 'Family Tree')}`}
         viewMode={viewMode}
         onViewChange={setViewMode}
         onDeitySelect={setFamilyDeityPage}
@@ -694,9 +749,13 @@ export default function App() {
         onLocatorChange={setLocatorEnabled}
         language={language}
         onLanguageChange={setLanguage}
-        showZoomControl={viewMode === 'canvas' && !familyDeityPage && !familyViewNode}
-        zoomPercent={zoomPercent}
-        onZoomChange={handleZoomChange}
+        showZoomControl={viewMode === 'canvas' && !familyDeityPage}
+        zoomPercent={familyViewNode ? familyViewZoomPercent : zoomPercent}
+        zoomLabel={translate(language, familyViewNode ? 'Family view size' : 'Canvas zoom')}
+        zoomMin={familyViewNode ? 50 : 0}
+        onZoomChange={familyViewNode ? setFamilyViewZoomPercent : handleZoomChange}
+        nodes={nodes}
+        onSearchSelect={handleSearchSelect}
         itemCount={viewMode === 'table' ? tableNodes.length : visibleNodes.length}
       />
       {familyDeityPage ? (
@@ -748,7 +807,8 @@ export default function App() {
             const gen = node.generationId ? generations.find(g => g.id === node.generationId) : null;
             const genColor = gen?.color || null;
             const genLabel = gen ? `${language === 'ta' ? 'தலைமுறை' : 'Generation'} ${formatGen(gen.number, gen.format)}` : null;
-            const cardNode = { ...node, childCount, isFocused, isBlurred, nearEdges, genLabel, genColor };
+            const searchShine = searchHighlight?.id === node.id ? searchHighlight.animation : '';
+            const cardNode = { ...node, childCount, isFocused, isBlurred, nearEdges, genLabel, genColor, searchShine };
             const cardBg = node.color || (genColor ? `color-mix(in srgb, ${genColor} 15%, var(--card))` : undefined);
             const rootColor = node.isRoot && node.color ? node.color : undefined;
             const edgeShadows = [];
@@ -791,8 +851,8 @@ export default function App() {
             type="button"
             className="offscreen-node-indicator"
             style={{ left, top }}
-            title={`Locate ${name}`}
-            aria-label={`Locate off-screen node ${name}`}
+            title={`${translate(language, 'Locate')} ${name}`}
+            aria-label={`${translate(language, 'Locate off-screen node')} ${name}`}
             onPointerDown={event => event.stopPropagation()}
             onClick={event => {
               event.stopPropagation();
@@ -862,8 +922,10 @@ export default function App() {
         <DeleteConfirmDialog
           onClose={() => setPendingDeleteId(null)}
           onConfirm={confirmDeleteNode}
+          confirmationPhrase="DELETE NODE"
         />
       )}
-    </>
+      </>
+    </LanguageProvider>
   );
 }
